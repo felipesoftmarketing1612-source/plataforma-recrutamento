@@ -26,7 +26,34 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
 @media(max-width:700px){main{margin:14px auto;padding:0 10px 25px}.sheet{padding:15px}.field,.field.s2,.field.s4,.field.s5,.field.s6,.field.s8,.field.s9{grid-column:span 6}.field.s12{grid-column:1/-1}.topbar{position:static}}
 @media(max-width:430px){.field,.field.s2,.field.s4,.field.s5,.field.s6,.field.s8,.field.s9{grid-column:1/-1}.intro h1{font-size:20px}}
 @media print{
- @page{size:A4;margin:12mm}body{background:#fff;font-size:10pt}.topbar{display:none}main{max-width:none;margin:0;padding:0}.intro{margin-bottom:10px}.intro h1{font-size:18pt}.sheet{box-shadow:none;border:0;border-radius:0;padding:0;margin:0 0 10mm;break-inside:auto}.section-title{font-size:12pt;margin-bottom:10px}.grid{gap:7px}.field{break-inside:avoid}input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{min-height:28px;padding:5px 7px;border:1px solid #aebbb3;font-size:9pt}.choicebox{padding:7px;gap:6px 12px}.choice{font-size:9pt}.eval{break-inside:avoid;padding:11px}.question{margin:8px 0}.page-break{break-before:page}.footer-note{margin:8px}
+ @page{size:A4;margin:7mm}
+ body{background:#fff;font-size:7.5pt;line-height:1.15}
+ .topbar{display:none}
+ main{max-width:none;margin:0;padding:0}
+ .intro{margin:0 0 4px}
+ .intro h1{font-size:12pt;margin:0 0 2px}
+ .intro p{font-size:7pt}
+ .sheet{box-shadow:none;border:0;border-radius:0;padding:0;margin:0 0 3mm;break-inside:auto}
+ .section-title{font-size:9pt;margin:0 0 5px;padding-bottom:3px}
+ .section-title span{padding:2px 5px;font-size:7pt}
+ .subhead{margin:6px 0 3px;font-size:8pt}
+ .grid{gap:4px}
+ .field{break-inside:avoid}
+ label,.legend{font-size:7pt;margin-bottom:2px}
+ input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{
+   min-height:20px;padding:2px 4px;border:1px solid #aebbb3;font-size:7pt
+ }
+ textarea{min-height:30px}
+ .choicebox{padding:3px 5px;gap:3px 7px;min-height:24px}
+ .choice{font-size:7pt;gap:3px}
+ .choice input{width:10px;height:10px}
+ .question{margin:5px 0}
+ .eval{break-inside:avoid;padding:6px;margin-top:6px}
+ .eval h3{font-size:8pt;margin:0 0 5px}
+ .footer-note{margin:4px;font-size:6pt}
+ /* A primeira folha contém os dados e o perfil; a segunda, experiências e avaliações. */
+ .sheet:nth-of-type(3){break-before:page;page-break-before:always}
+ .page-break{break-before:auto!important;page-break-before:auto!important}
 }
 </style></head>
 <body>
@@ -121,7 +148,7 @@ const root=document.getElementById('document');
 document.getElementById('clear').addEventListener('click',()=>{if(confirm('Deseja limpar todos os campos do formulário?')){root.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value='';});}});
 document.getElementById('download').addEventListener('click',async function(){const btn=this;btn.disabled=true;btn.textContent='Preparando PDF...';try{
  const clone=root.cloneNode(true);clone.querySelectorAll('input,textarea,select').forEach((el,i)=>{const original=root.querySelectorAll('input,textarea,select')[i];const tag=document.createElement('div');tag.textContent=(original.type==='checkbox'||original.type==='radio')?(original.checked?'☑':'☐')+' '+(original.closest('label')?.textContent.trim()||''):original.value;tag.style.cssText='min-height:25px;padding:5px 7px;border:1px solid #aebbb3;border-radius:4px;white-space:pre-wrap;font:10px Arial;color:#17231d;';if(original.type==='checkbox'||original.type==='radio'){tag.style.display='inline-block';tag.style.border='0';tag.style.minHeight='0';tag.style.padding='0 4px'}el.replaceWith(tag);});
- const opt={margin:[10,10,10,10],filename:'ficha-validacao-candidatos-preenchida.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};
+ const opt={margin:[10,10,10,10],filename:'ficha-validacao-candidatos-preenchida.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css'], before:'.force-second-page', avoid:['.eval','.field']}};
  await html2pdf().set(opt).from(clone).save();
  }catch(e){console.error(e);alert('Não foi possível gerar o PDF. Verifique sua conexão e tente novamente.')}finally{btn.disabled=false;btn.textContent='Baixar PDF preenchido';}});
 </script></body></html>
