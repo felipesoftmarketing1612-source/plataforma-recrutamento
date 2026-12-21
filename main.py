@@ -1,91 +1,252 @@
-import os
-from datetime import date, time
+import hashlib, hmac, os, secrets
+from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
-from fastapi import FastAPI, Depends, HTTPException
+
+import jwt
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-from sqlalchemy import create_engine, String, Date, Time, Text, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
+from pydantic import BaseModel, Field
+from sqlalchemy import Boolean, Date, String, Text, Time, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 url = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/recrutamento")
 url = url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
 engine = create_engine(url, pool_pre_ping=True)
 SessionLocal = sessionmaker(engine)
 
-class Base(DeclarativeBase): pass
+JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)  # defina JWT_SECRET em produção
+TOKEN_HOURS = 12
 
-class Candidato(Base):
-    __tablename__ = "candidatos"
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Recruiter(Base):
+    __tablename__ = "recruiters"
     id: Mapped[int] = mapped_column(primary_key=True)
-    nome: Mapped[str] = mapped_column(String(200))
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(200), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(300))
+    role: Mapped[str] = mapped_column(String(20), default="recruiter")
+    approved: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Candidate(Base):
+    __tablename__ = "candidates"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
     email: Mapped[Optional[str]] = mapped_column(String(200))
-    telefone: Mapped[Optional[str]] = mapped_column(String(30))
+    phone: Mapped[Optional[str]] = mapped_column(String(30))
     cpf: Mapped[str] = mapped_column(String(14), unique=True)
-    endereco: Mapped[Optional[str]] = mapped_column(String(300))
-    nascimento: Mapped[Optional[date]] = mapped_column(Date)
-    observacoes: Mapped[Optional[str]] = mapped_column(Text)
-    data: Mapped[date] = mapped_column(Date)
-    horario: Mapped[time] = mapped_column(Time)
-    recrutador: Mapped[str] = mapped_column(String(100))
-    vaga: Mapped[Optional[str]] = mapped_column(String(150))
+    address: Mapped[Optional[str]] = mapped_column(String(300))
+    birth_date: Mapped[Optional[date]] = mapped_column(Date)
+    notes: Mapped[Optional[str]] = mapped_column(Text)
+    job_vacancy: Mapped[str] = mapped_column(String(150))
+    interview_date: Mapped[date] = mapped_column(Date)
+    interview_time: Mapped[time] = mapped_column(Time)
+    recruiter_name: Mapped[str] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(30), default="Agendado")
 
-class CandidatoIn(BaseModel):
-    nome: str
+
+STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu"}
+
+
+class CandidateIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
     email: Optional[str] = None
-    telefone: Optional[str] = None
-    cpf: str
-    endereco: Optional[str] = None
-    nascimento: Optional[date] = None
-    observacoes: Optional[str] = None
-    data: date
-    horario: time
-    recrutador: str
-    vaga: Optional[str] = None
+    phone: Optional[str] = None
+    cpf: str = Field(min_length=1, max_length=14)
+    address: Optional[str] = None
+    birth_date: Optional[date] = None
+    notes: Optional[str] = None
+    job_vacancy: str = "Operador de Telemarketing"
+    interview_date: date
+    interview_time: time
+    recruiter_name: str
     status: str = "Agendado"
 
-class CandidatoOut(CandidatoIn):
+
+class CandidateOut(CandidateIn):
     id: int
     model_config = {"from_attributes": True}
 
+
+class RegisterIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=12, max_length=128)
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+def hash_password(p: str) -> str:
+    salt = secrets.token_bytes(16)
+    h = hashlib.scrypt(p.encode(), salt=salt, n=2**14, r=8, p=1)
+    return f"{salt.hex()}${h.hex()}"
+
+
+def check_password(p: str, stored: str) -> bool:
+    try:
+        salt, h = stored.split("$")
+        calc = hashlib.scrypt(p.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1)
+        return hmac.compare_digest(calc.hex(), h)
+    except Exception:
+        return False
+
+
+def public(r: Recruiter) -> dict:
+    return {"id": r.id, "name": r.name, "email": r.email, "role": r.role}
+
+
 Base.metadata.create_all(engine)
-app = FastAPI(title="Plataforma de Recrutamento")
+
+
+def seed_admin():
+    email, password = os.getenv("ADMIN_EMAIL"), os.getenv("ADMIN_PASSWORD")
+    if not email or not password:
+        return
+    with SessionLocal() as s:
+        if not s.scalar(select(Recruiter).where(Recruiter.email == email.lower())):
+            s.add(Recruiter(name=os.getenv("ADMIN_NAME", "Administrador"), email=email.lower(),
+                            password_hash=hash_password(password), role="admin", approved=True))
+            s.commit()
+
+
+seed_admin()
+
 
 def db():
     with SessionLocal() as s:
         yield s
 
-@app.get("/api/health")
+
+bearer = HTTPBearer(auto_error=False)
+
+
+def current_user(cred: Optional[HTTPAuthorizationCredentials] = Depends(bearer), s: Session = Depends(db)) -> Recruiter:
+    if not cred:
+        raise HTTPException(401, "Não autenticado.")
+    try:
+        data = jwt.decode(cred.credentials, JWT_SECRET, algorithms=["HS256"])
+        user = s.get(Recruiter, int(data["sub"]))
+    except Exception:
+        raise HTTPException(401, "Sessão inválida ou expirada.")
+    if not user or not user.approved:
+        raise HTTPException(401, "Sessão inválida ou expirada.")
+    return user
+
+
+def admin_only(u: Recruiter = Depends(current_user)) -> Recruiter:
+    if u.role != "admin":
+        raise HTTPException(403, "Apenas administradores.")
+    return u
+
+
+api = APIRouter(prefix="/api")
+
+
+@api.get("/health")
 def health(s: Session = Depends(db)):
-    s.execute(select(1)); return {"ok": True}
+    s.execute(select(1))
+    return {"ok": True}
 
-@app.get("/api/candidatos", response_model=list[CandidatoOut])
-def listar(status: Optional[str] = None, recrutador: Optional[str] = None,
-           inicio: Optional[date] = None, fim: Optional[date] = None, s: Session = Depends(db)):
-    q = select(Candidato).order_by(Candidato.data.desc(), Candidato.horario)
-    if status: q = q.where(Candidato.status == status)
-    if recrutador: q = q.where(Candidato.recrutador == recrutador)
-    if inicio: q = q.where(Candidato.data >= inicio)
-    if fim: q = q.where(Candidato.data <= fim)
-    return s.scalars(q).all()
 
-@app.post("/api/candidatos", response_model=CandidatoOut, status_code=201)
-def criar(c: CandidatoIn, s: Session = Depends(db)):
-    if s.scalar(select(Candidato).where(Candidato.cpf == c.cpf)):
-        raise HTTPException(409, "CPF já cadastrado")
-    o = Candidato(**c.model_dump()); s.add(o); s.commit(); s.refresh(o); return o
+@api.post("/auth/register", status_code=201)
+def register(d: RegisterIn, s: Session = Depends(db)):
+    email = d.email.strip().lower()
+    if s.scalar(select(Recruiter).where(Recruiter.email == email)):
+        raise HTTPException(409, "E-mail já cadastrado.")
+    s.add(Recruiter(name=d.name.strip(), email=email, password_hash=hash_password(d.password)))
+    s.commit()
+    return {"message": "Cadastro enviado. Aguarde a aprovação de um administrador."}
 
-@app.put("/api/candidatos/{id}", response_model=CandidatoOut)
-def atualizar(id: int, c: CandidatoIn, s: Session = Depends(db)):
-    o = s.get(Candidato, id)
-    if not o: raise HTTPException(404)
-    for k, v in c.model_dump().items(): setattr(o, k, v)
-    s.commit(); s.refresh(o); return o
 
-@app.delete("/api/candidatos/{id}", status_code=204)
-def remover(id: int, s: Session = Depends(db)):
-    o = s.get(Candidato, id)
-    if not o: raise HTTPException(404)
-    s.delete(o); s.commit()
+@api.post("/auth/login")
+def login(d: LoginIn, s: Session = Depends(db)):
+    u = s.scalar(select(Recruiter).where(Recruiter.email == d.email.strip().lower()))
+    if not u or not check_password(d.password, u.password_hash):
+        raise HTTPException(401, "E-mail ou senha inválidos.")
+    if not u.approved:
+        raise HTTPException(403, "Seu cadastro ainda aguarda aprovação.")
+    exp = datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS)
+    token = jwt.encode({"sub": str(u.id), "exp": exp}, JWT_SECRET, algorithm="HS256")
+    return {"access_token": token, "token_type": "bearer", "recruiter": public(u)}
 
+
+@api.get("/auth/pending")
+def pending(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
+    rows = s.scalars(select(Recruiter).where(Recruiter.approved == False).order_by(Recruiter.id)).all()  # noqa: E712
+    return [public(r) for r in rows]
+
+
+@api.patch("/auth/{rid}/approve")
+def approve(rid: int, _: Recruiter = Depends(admin_only), s: Session = Depends(db)):
+    r = s.get(Recruiter, rid)
+    if not r:
+        raise HTTPException(404, "Cadastro não encontrado.")
+    r.approved = True
+    s.commit()
+    return public(r)
+
+
+@api.get("/recruiters")
+def recruiters(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    rows = s.scalars(select(Recruiter).where(Recruiter.approved == True).order_by(Recruiter.name)).all()  # noqa: E712
+    return [{"id": r.id, "name": r.name} for r in rows]
+
+
+def check_status(status: str):
+    if status not in STATUSES:
+        raise HTTPException(422, "Status inválido.")
+
+
+@api.get("/candidates", response_model=list[CandidateOut])
+def list_candidates(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    return s.scalars(select(Candidate).order_by(Candidate.interview_date.desc(), Candidate.interview_time)).all()
+
+
+@api.post("/candidates", response_model=CandidateOut, status_code=201)
+def create_candidate(c: CandidateIn, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    check_status(c.status)
+    if s.scalar(select(Candidate).where(Candidate.cpf == c.cpf)):
+        raise HTTPException(409, "CPF já cadastrado.")
+    o = Candidate(**c.model_dump())
+    s.add(o)
+    s.commit()
+    s.refresh(o)
+    return o
+
+
+@api.patch("/candidates/{cid}", response_model=CandidateOut)
+def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    check_status(c.status)
+    o = s.get(Candidate, cid)
+    if not o:
+        raise HTTPException(404, "Candidato não encontrado.")
+    dup = s.scalar(select(Candidate).where(Candidate.cpf == c.cpf, Candidate.id != cid))
+    if dup:
+        raise HTTPException(409, "CPF já cadastrado.")
+    for k, v in c.model_dump().items():
+        setattr(o, k, v)
+    s.commit()
+    s.refresh(o)
+    return o
+
+
+@api.delete("/candidates/{cid}", status_code=204)
+def delete_candidate(cid: int, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    o = s.get(Candidate, cid)
+    if not o:
+        raise HTTPException(404, "Candidato não encontrado.")
+    s.delete(o)
+    s.commit()
+
+
+app = FastAPI(title="Plataforma de Recrutamento")
+app.include_router(api)
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
