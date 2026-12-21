@@ -154,15 +154,15 @@ document.getElementById('download').addEventListener('click',async function(){co
  const pages=[mk([head,sheets[0],sheets[1]]),mk([sheets[2],sheets[3]])];
  const base={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
  const M=8,PW=210-2*M,PH=297-2*M;
- let pdf=null,n0=0;
+ let pdf=null;
  for(let i=0;i<pages.length;i++){
-  const canvas=await html2pdf().set(base).from(pages[i]).toCanvas().get('canvas');
-  if(!pdf){pdf=await html2pdf().set(base).from(pages[i]).toPdf().get('pdf');n0=pdf.getNumberOfPages();}
-  let w=PW,h=PW*canvas.height/canvas.width;if(h>PH){h=PH;w=PH*canvas.width/canvas.height;}
-  pdf.addPage('a4','portrait');
-  pdf.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',(210-w)/2,M,w,h);
+  const w=html2pdf().set(base).from(pages[i]);
+  const canvas=await w.toCanvas().get('canvas');
+  if(!pdf){const tiny=document.createElement('div');tiny.style.cssText='width:10px;height:10px';tiny.textContent=' ';pdf=await html2pdf().set(base).from(tiny).toPdf().get('pdf');pdf.setPage(1);}
+  else pdf.addPage('a4','portrait');
+  let wd=PW,h=PW*canvas.height/canvas.width;if(h>PH){h=PH;wd=PH*canvas.width/canvas.height;}
+  pdf.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',(210-wd)/2,M,wd,h);
  }
- for(let k=n0;k>=1;k--)pdf.deletePage(k);
  pdf.save('ficha-validacao-candidatos-preenchida.pdf');
  }catch(e){console.error(e);alert('Não foi possível gerar o PDF. Verifique sua conexão e tente novamente.')}finally{btn.disabled=false;btn.textContent='Baixar PDF preenchido';}});
 </script></body></html>
