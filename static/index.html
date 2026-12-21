@@ -292,6 +292,11 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                 </div>
 
                 <div class="metric">
+                    <div class="metric-top"><span class="metric-label">Candidatos do dia</span><div class="metric-icon">📅</div></div>
+                    <h2 id="totalDia">0</h2>
+                    <small>Entrevistas marcadas para hoje</small>
+                </div>
+                <div class="metric">
                     <div class="metric-top"><span class="metric-label">Candidatos da semana</span><div class="metric-icon">▦</div></div>
                     <h2 id="totalSemana">0</h2>
                     <small>Por data da entrevista</small>
@@ -679,6 +684,11 @@ if (funcionario) {
 
 function atualizarIndicadoresPeriodo() {
     const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    // Usa a data local no formato AAAA-MM-DD para comparar com o campo da entrevista.
+    const hojeISO = dataISO(hoje);
+
     const inicioSemana = new Date(hoje);
     inicioSemana.setHours(0, 0, 0, 0);
     const dia = inicioSemana.getDay();
@@ -688,11 +698,13 @@ function atualizarIndicadoresPeriodo() {
 
     const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     const fimMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
+    let diaTotal = 0;
     let semana = 0;
     let mes = 0;
 
     candidatos.forEach(c => {
         if (!c.data) return;
+        if (c.data === hojeISO) diaTotal++;
         const partes = c.data.split("-").map(Number);
         if (partes.length !== 3 || partes.some(Number.isNaN)) return;
         const data = new Date(partes[0], partes[1] - 1, partes[2]);
@@ -700,8 +712,10 @@ function atualizarIndicadoresPeriodo() {
         if (data >= inicioMes && data < fimMes) mes++;
     });
 
+    const diaEl = document.getElementById("totalDia");
     const semanaEl = document.getElementById("totalSemana");
     const mesEl = document.getElementById("totalMes");
+    if (diaEl) diaEl.textContent = diaTotal;
     if (semanaEl) semanaEl.textContent = semana;
     if (mesEl) mesEl.textContent = mes;
 }
