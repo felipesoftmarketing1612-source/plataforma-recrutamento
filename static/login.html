@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Recrutamento Softmarketing</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f1f5f9; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+.login-container { background: white; width: 100%; max-width: 400px; padding: 35px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
+.logo { color: #2563eb; font-size: 27px; font-weight: bold; text-align: center; margin-bottom: 12px; }
+h2 { text-align: center; margin-bottom: 8px; color: #1e293b; }
+.subtitle { color: #64748b; text-align: center; font-size: 14px; margin-bottom: 28px; }
+.field { margin-bottom: 18px; }
+label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: bold; }
+input { width: 100%; padding: 13px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; }
+input:focus { border-color: #2563eb; }
+button { width: 100%; padding: 13px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+button:hover { background: #1d4ed8; }
+.secondary { margin-top: 12px; background: #e2e8f0; color: #1e293b; }
+.secondary:hover { background: #cbd5e1; }
+#registrationForm { display: none; }
+#error { color: #dc2626; font-size: 13px; text-align: center; margin-top: 15px; }
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">Recrutamento Softmarketing</div>
+
+    <h2 id="loginTitle">Acesso ao sistema</h2>
+
+    <p class="subtitle">
+        Entre com sua conta de recrutador ou administrador.
+    </p>
+
+    <form id="loginForm">
+
+        <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="email"
+                placeholder="seu@email.com" required>
+        </div>
+
+        <div class="field">
+            <label>Senha</label>
+            <input type="password" id="senha"
+                placeholder="Digite sua senha" required>
+        </div>
+
+        <button type="submit">Entrar</button>
+        <button type="button" class="secondary" id="showRegistration">Cadastrar recrutador</button>
+
+        <p id="error"></p>
+
+    </form>
+
+    <form id="registrationForm">
+        <div class="field">
+            <label for="registerName">Nome completo</label>
+            <input type="text" id="registerName" maxlength="120" required>
+        </div>
+        <div class="field">
+            <label for="registerEmail">E-mail</label>
+            <input type="email" id="registerEmail" required>
+        </div>
+        <div class="field">
+            <label for="registerPassword">Senha (mínimo 12 caracteres)</label>
+            <input type="password" id="registerPassword" minlength="12" maxlength="128" required>
+        </div>
+        <button type="submit">Enviar cadastro</button>
+        <button type="button" class="secondary" id="showLogin">Voltar ao login</button>
+        <p id="registrationMessage"></p>
+    </form>
+
+</div>
+
+<script>
+const API_BASE = window.SOFTMARKETING_API_URL || "/api";
+const loginForm = document.getElementById("loginForm");
+const registrationForm = document.getElementById("registrationForm");
+const errorMessage = document.getElementById("error");
+
+document.getElementById("showRegistration").addEventListener("click", () => {
+    loginForm.style.display = "none";
+    registrationForm.style.display = "block";
+    document.getElementById("loginTitle").textContent = "Cadastro de recrutador";
+    document.querySelector(".subtitle").textContent = "Seu acesso será liberado após aprovação de um administrador.";
+    errorMessage.textContent = "";
+});
+
+document.getElementById("showLogin").addEventListener("click", () => {
+    registrationForm.style.display = "none";
+    loginForm.style.display = "block";
+    document.getElementById("loginTitle").textContent = "Acesso ao sistema";
+    document.querySelector(".subtitle").textContent = "Entre com sua conta de recrutador ou administrador.";
+    document.getElementById("registrationMessage").textContent = "";
+});
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    errorMessage.textContent = "";
+    try {
+        const response = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("senha").value
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Não foi possível entrar.");
+        sessionStorage.setItem("accessToken", result.access_token);
+        sessionStorage.setItem("funcionarioLogado", JSON.stringify(result.recruiter));
+        window.location.href = "index.html";
+    } catch (error) {
+        errorMessage.textContent = error.message || "Não foi possível conectar à API.";
+    }
+});
+
+registrationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = document.getElementById("registrationMessage");
+    message.textContent = "";
+    try {
+        const response = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("registerName").value.trim(),
+                email: document.getElementById("registerEmail").value.trim(),
+                password: document.getElementById("registerPassword").value
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Não foi possível enviar o cadastro.");
+        message.style.color = "#15803d";
+        message.textContent = result.message;
+        registrationForm.reset();
+    } catch (error) {
+        message.style.color = "#dc2626";
+        message.textContent = error.message || "Não foi possível conectar à API.";
+    }
+});
+
+if (new URLSearchParams(window.location.search).has("cadastro")) {
+    document.getElementById("showRegistration").click();
+}
+</script>
+
+</body>
+</html>
