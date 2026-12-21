@@ -200,6 +200,10 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
         <span>▣</span><span>Informações dos Candidatos</span>
     </div>
 
+    <div class="nav-item" onclick="abrirFichaValidacao()">
+        <span>✎</span><span>Ficha de Validação</span>
+    </div>
+
     <div class="nav-item" onclick="abrirModal()">
         <span>＋</span><span>Nova entrevista</span>
     </div>
@@ -654,6 +658,10 @@ let recrutadores = [];
 
 function abrirInformacoes() {
     window.open("informacoes-candidatos.html", "_blank");
+}
+
+function abrirFichaValidacao() {
+    window.open("ficha_validacao.html", "_blank");
 }
 
 function renderizarListaRecrutadores() {
