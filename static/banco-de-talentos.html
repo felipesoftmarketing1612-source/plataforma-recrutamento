@@ -24,7 +24,7 @@ textarea{min-height:110px;resize:vertical}
 .item:hover,.item.sel{background:#eff6ff;border-color:var(--primary)}
 .item strong{display:block;color:var(--dark);margin-bottom:5px}.item small{color:var(--muted);display:block;margin-top:2px}
 .badge{display:inline-block;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:bold;background:#fee2e2;color:#b91c1c;margin-top:6px}
-.badge.Desistiu{background:#fef3c7;color:#b45309}.badge.Nao{background:#e2e8f0;color:#475569}
+.badge.Desistiu{background:#fef3c7;color:#b45309}.badge.Banco{background:#ede9fe;color:#5b21b6}.badge.Nao{background:#e2e8f0;color:#475569}
 .detalhes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .campo{padding-bottom:13px;border-bottom:1px solid var(--border);min-width:0}.campo.completo{grid-column:1/-1}
 .campo label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;font-weight:bold}
@@ -45,7 +45,7 @@ button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);bo
 <div id="msg">Carregando...</div>
 <div class="toolbar">
 <input type="search" id="busca" placeholder="Pesquisar por nome, CPF, e-mail, telefone ou observações...">
-<select id="fStatus"><option value="">Todos os motivos</option><option>Reprovado</option><option>Desistiu</option><option>Não compareceu</option></select>
+<select id="fStatus"><option value="">Todos os motivos</option><option>Banco de Talentos</option><option>Reprovado</option><option>Desistiu</option><option>Não compareceu</option></select>
 <select id="fVaga"><option value="">Todas as vagas</option></select>
 </div>
 <div class="content">
@@ -56,7 +56,7 @@ button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);bo
 <script>
 const token=sessionStorage.getItem("accessToken");
 if(!token)location.replace("login.html");
-const BANCO=["Reprovado","Desistiu","Não compareceu"];
+const BANCO=["Banco de Talentos","Reprovado","Desistiu","Não compareceu"];
 let todos=[],sel=null;
 const $=id=>document.getElementById(id);
 async function api(path,opt={}){
@@ -69,7 +69,7 @@ async function api(path,opt={}){
 const fd=v=>{if(!v)return "Não informado";const p=v.split("-");return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:v};
 const val=v=>v&&String(v).trim()?String(v):"Não informado";
 function campo(l,v,full){const d=document.createElement("div");d.className="campo"+(full?" completo":"");const a=document.createElement("label");a.textContent=l;const p=document.createElement("p");p.textContent=v;d.append(a,p);return d}
-function cls(s){return s==="Não compareceu"?"Nao":s}
+function cls(s){return s==="Não compareceu"?"Nao":s==="Banco de Talentos"?"Banco":s}
 async function carregar(){
   try{
     const all=await api("/candidates");
