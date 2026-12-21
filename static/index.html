@@ -73,6 +73,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 .reprovado { background:#fee2e2; color:#b91c1c; }
 .desistiu { background:#fef3c7; color:#92400e; }
 .faltou { background:#f1f5f9; color:#475569; }
+.banco { background:#ede9fe; color:#5b21b6; }
 .agenda-item { display:flex; gap:14px; padding:15px 0; border-bottom:1px solid var(--border); }
 .agenda-item:last-child { border:none; }
 .date-box { min-width:48px; height:52px; background:#eff6ff; color:var(--primary); border-radius:8px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
@@ -198,6 +199,10 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 
     <div class="nav-item" onclick="abrirInformacoes()">
         <span>▣</span><span>Informações dos Candidatos</span>
+    </div>
+
+    <div class="nav-item" onclick="window.open('banco-de-talentos.html','_blank')">
+        <span>★</span><span>Banco de Talentos</span>
     </div>
 
     <div class="nav-item" onclick="abrirFichaValidacao()">
@@ -388,6 +393,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                     <option>Reprovado</option>
                     <option>Desistiu</option>
                     <option>Não compareceu</option>
+                    <option>Banco de Talentos</option>
                 </select>
             </div>
 
@@ -495,6 +501,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                 <option value="Reprovado">Reprovado</option>
                 <option value="Desistiu">Desistiu</option>
                 <option value="Não compareceu">Não compareceu</option>
+                <option value="Banco de Talentos">Banco de Talentos</option>
             </select>
         </div>
     </div>
@@ -606,6 +613,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                 <option>Reprovado</option>
                 <option>Desistiu</option>
                 <option>Não compareceu</option>
+                <option>Banco de Talentos</option>
             </select>
 
             <div class="modal-actions">
@@ -750,7 +758,8 @@ function atualizar() {
             "Aprovado":"aprovado",
             "Reprovado":"reprovado",
             "Desistiu":"desistiu",
-            "Não compareceu":"faltou"
+            "Não compareceu":"faltou",
+            "Banco de Talentos":"banco"
         }[c.status];
 
         const tr = document.createElement("tr");
@@ -797,7 +806,16 @@ function atualizar() {
         remove.textContent = "Excluir";
         remove.style.marginLeft = "6px";
         remove.addEventListener("click", () => excluirCandidato(c));
-        actions.append(edit, remove);
+        if (c.status !== "Banco de Talentos") {
+            const banco = document.createElement("button");
+            banco.type = "button";
+            banco.textContent = "Enviar ao banco";
+            banco.style.marginLeft = "6px";
+            banco.addEventListener("click", () => enviarAoBanco(c));
+            actions.append(edit, banco, remove);
+        } else {
+            actions.append(edit, remove);
+        }
         tr.appendChild(actions);
         lista.appendChild(tr);
     });
@@ -1085,6 +1103,20 @@ function editarCandidato(c) {
     document.getElementById("recrutador").value = c.recrutador;
     document.getElementById("status").value = c.status;
     abrirModal();
+}
+
+async function enviarAoBanco(c) {
+    if (!confirm(`Enviar ${c.nome} para o Banco de Talentos?`)) return;
+    try {
+        await apiFetch(`/candidates/${encodeURIComponent(c.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify(toApi({...c, status: "Banco de Talentos"}))
+        });
+        await carregarCandidatos();
+        publicarParaOutrasAbas();
+    } catch (error) {
+        alert(error.message);
+    }
 }
 
 async function excluirCandidato(c) {

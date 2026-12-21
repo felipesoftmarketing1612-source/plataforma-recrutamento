@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Talentos</title>
+<link rel="icon" href="/favicon.ico?v=2">
+<style>
+:root{--primary:#2563eb;--dark:#172554;--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--background);color:var(--text)}
+header{background:#fff;padding:25px 35px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header h1{color:var(--dark);font-size:24px;margin-bottom:7px}header p{color:var(--muted);font-size:13px}
+a.voltar{color:var(--primary);font-size:14px;font-weight:bold;text-decoration:none}
+.container{max-width:1250px;margin:auto;padding:30px}
+.toolbar{display:grid;grid-template-columns:1fr 200px 220px;gap:12px;margin-bottom:22px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:7px;outline:none;font-size:14px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{min-height:110px;resize:vertical}
+.content{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:22px}.card h2{font-size:17px;margin-bottom:18px}
+.lista{display:flex;flex-direction:column;gap:8px;max-height:650px;overflow-y:auto}
+.item{border:1px solid var(--border);border-radius:8px;padding:13px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.item:hover,.item.sel{background:#eff6ff;border-color:var(--primary)}
+.item strong{display:block;color:var(--dark);margin-bottom:5px}.item small{color:var(--muted);display:block;margin-top:2px}
+.badge{display:inline-block;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:bold;background:#fee2e2;color:#b91c1c;margin-top:6px}
+.badge.Desistiu{background:#fef3c7;color:#b45309}.badge.Banco{background:#ede9fe;color:#5b21b6}.badge.Nao{background:#e2e8f0;color:#475569}
+.detalhes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.campo{padding-bottom:13px;border-bottom:1px solid var(--border);min-width:0}.campo.completo{grid-column:1/-1}
+.campo label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;font-weight:bold}
+.campo p{font-size:14px;overflow-wrap:anywhere}
+.acoes{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+button.p{background:var(--primary);color:#fff;border:0;border-radius:7px;padding:10px 16px;cursor:pointer;font-size:13px}
+button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);border-radius:7px;padding:10px 16px;cursor:pointer;font-size:13px}
+.vazio,#msg{color:var(--muted);font-size:13px;line-height:1.6}#msg{margin-bottom:18px}
+@media(max-width:800px){.content,.toolbar,.detalhes{grid-template-columns:1fr}.campo.completo{grid-column:auto}.container{padding:18px}header{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Banco de Talentos</h1><p>Candidatos que não avançaram no processo, para consulta em futuras vagas.</p></div>
+<a class="voltar" href="index.html">← Voltar ao painel</a>
+</header>
+<main class="container">
+<div id="msg">Carregando...</div>
+<div class="toolbar">
+<input type="search" id="busca" placeholder="Pesquisar por nome, CPF, e-mail, telefone ou observações...">
+<select id="fStatus"><option value="">Todos os motivos</option><option>Banco de Talentos</option><option>Reprovado</option><option>Desistiu</option><option>Não compareceu</option></select>
+<select id="fVaga"><option value="">Todas as vagas</option></select>
+</div>
+<div class="content">
+<section class="card"><h2>Candidatos</h2><div class="lista" id="lista"></div></section>
+<section class="card"><h2>Ficha</h2><div id="ficha"><p class="vazio">Selecione um candidato na lista.</p></div></section>
+</div>
+</main>
+<script>
+const token=sessionStorage.getItem("accessToken");
+if(!token)location.replace("login.html");
+const BANCO=["Banco de Talentos","Reprovado","Desistiu","Não compareceu"];
+let todos=[],sel=null;
+const $=id=>document.getElementById(id);
+async function api(path,opt={}){
+  const r=await fetch("/api"+path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(r.status===401){sessionStorage.removeItem("accessToken");location.replace("login.html");}
+  const j=r.status===204?null:await r.json();
+  if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"Erro na operação.");
+  return j;
+}
+const fd=v=>{if(!v)return "Não informado";const p=v.split("-");return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:v};
+const val=v=>v&&String(v).trim()?String(v):"Não informado";
+function campo(l,v,full){const d=document.createElement("div");d.className="campo"+(full?" completo":"");const a=document.createElement("label");a.textContent=l;const p=document.createElement("p");p.textContent=v;d.append(a,p);return d}
+function cls(s){return s==="Não compareceu"?"Nao":s==="Banco de Talentos"?"Banco":s}
+async function carregar(){
+  try{
+    const all=await api("/candidates");
+    todos=all.filter(c=>BANCO.includes(c.status));
+    const vagas=[...new Set(todos.map(c=>c.job_vacancy))].sort();
+    $("fVaga").innerHTML='<option value="">Todas as vagas</option>';
+    vagas.forEach(v=>{const o=document.createElement("option");o.textContent=v;$("fVaga").appendChild(o)});
+    $("msg").textContent=todos.length+" candidato(s) no banco de talentos.";
+    if(sel)sel=todos.find(c=>c.id===sel.id)||null;
+    lista();ficha();
+  }catch(e){$("msg").textContent=e.message}
+}
+function lista(){
+  const t=$("busca").value.toLowerCase().trim(),s=$("fStatus").value,v=$("fVaga").value;
+  const f=todos.filter(c=>(!s||c.status===s)&&(!v||c.job_vacancy===v)&&[c.name,c.cpf,c.email,c.phone,c.notes].some(x=>String(x||"").toLowerCase().includes(t)));
+  const L=$("lista");L.innerHTML="";
+  if(!f.length){L.innerHTML='<p class="vazio">Nenhum candidato encontrado.</p>';return}
+  f.forEach(c=>{
+    const b=document.createElement("button");b.type="button";b.className="item"+(sel&&sel.id===c.id?" sel":"");
+    const n=document.createElement("strong");n.textContent=c.name;
+    const a=document.createElement("small");a.textContent=c.job_vacancy+" · "+fd(c.interview_date);
+    const e=document.createElement("small");e.textContent=c.phone||c.email||"Sem contato";
+    const g=document.createElement("span");g.className="badge "+cls(c.status);g.textContent=c.status;
+    b.append(n,a,e,g);b.onclick=()=>{sel=c;lista();ficha()};L.appendChild(b);
+  });
+}
+function ficha(){
+  const F=$("ficha");F.innerHTML="";
+  if(!sel){F.innerHTML='<p class="vazio">Selecione um candidato na lista.</p>';return}
+  const c=sel,d=document.createElement("div");d.className="detalhes";
+  d.append(campo("Nome completo",c.name),campo("CPF",c.cpf),campo("Telefone / WhatsApp",val(c.phone)),campo("E-mail",val(c.email)),
+    campo("Vaga da entrevista",c.job_vacancy),campo("Data da entrevista",fd(c.interview_date)),
+    campo("Recrutador",c.recruiter_name),campo("Motivo (status)",c.status));
+  const o=document.createElement("div");o.className="campo completo";
+  const l=document.createElement("label");l.textContent="Observações / motivo detalhado";
+  const t=document.createElement("textarea");t.value=c.notes||"";t.placeholder="Ex.: bom perfil, mas sem disponibilidade de horário; recontatar em 3 meses.";
+  const ac=document.createElement("div");ac.className="acoes";
+  const sv=document.createElement("button");sv.className="p";sv.textContent="Salvar observações";
+  const re=document.createElement("button");re.className="s";re.textContent="Devolver ao processo (Agendado)";
+  const r=document.createElement("span");r.style.fontSize="12px";
+  const salvar=async(extra,ok)=>{
+    const {id,...body}=c;Object.assign(body,{notes:t.value.trim()||null},extra);
+    try{await api("/candidates/"+id,{method:"PATCH",body:JSON.stringify(body)});await carregar();if(extra.status&&!BANCO.includes(extra.status))return;r.style.color="#15803d";r.textContent=ok}
+    catch(e){r.style.color="#dc2626";r.textContent=e.message}
+  };
+  sv.onclick=()=>salvar({},"Salvo.");
+  re.onclick=()=>{if(confirm("Devolver este candidato ao processo como Agendado? Ele sairá do banco de talentos."))salvar({status:"Agendado"},"")};
+  ac.append(sv,re,r);o.append(l,t,ac);d.appendChild(o);F.appendChild(d);
+}
+["busca","fStatus","fVaga"].forEach(i=>$(i).addEventListener("input",lista));
+carregar();
+</script>
+</body></html>
