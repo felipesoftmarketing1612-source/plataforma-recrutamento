@@ -1158,14 +1158,34 @@ async function carregarAprovacoes() {
 }
 
 const canalCandidatos = new BroadcastChannel("softmarketing-candidatos");
+function enviarDados() {
+    canalCandidatos.postMessage({tipo: "dados", candidatos});
+}
 function publicarParaOutrasAbas() {
     canalCandidatos.postMessage({tipo: "atualizar"});
+    enviarDados();
 }
-canalCandidatos.onmessage = event => {
-    if (event.data?.tipo === "solicitar") {
-        canalCandidatos.postMessage({tipo: "atualizar"});
-    } else if (event.data?.tipo === "atualizar") {
-        carregarCandidatos();
+canalCandidatos.onmessage = async event => {
+    const msg = event.data;
+    if (msg?.tipo === "solicitar") {
+        enviarDados();
+    } else if (msg?.tipo === "atualizar") {
+        await carregarCandidatos();
+    } else if (msg?.tipo === "atualizarCpf") {
+        const c = candidatos.find(x => String(x.id) === String(msg.id));
+        if (!c) return;
+        try {
+            await apiFetch(`/candidates/${encodeURIComponent(c.id)}`, {
+                method: "PATCH",
+                body: JSON.stringify(toApi({...c, cpf: msg.cpf}))
+            });
+            await carregarCandidatos();
+            publicarParaOutrasAbas();
+        } catch (error) {
+            alert("Não foi possível salvar o CPF: " + error.message);
+            await carregarCandidatos();
+            publicarParaOutrasAbas();
+        }
     }
 };
 
