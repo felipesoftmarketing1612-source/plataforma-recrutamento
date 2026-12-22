@@ -50,7 +50,7 @@ class Candidate(Base):
     status: Mapped[str] = mapped_column(String(30), default="Agendado")
 
 
-STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos"}
+STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos", "Declinou"}
 
 
 class CandidateIn(BaseModel):

@@ -614,6 +614,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                 <option>Desistiu</option>
                 <option>Não compareceu</option>
                 <option>Banco de Talentos</option>
+                <option>Declinou</option>
             </select>
 
             <div class="modal-actions">
@@ -759,7 +760,8 @@ function atualizar() {
             "Reprovado":"reprovado",
             "Desistiu":"desistiu",
             "Não compareceu":"faltou",
-            "Banco de Talentos":"banco"
+            "Banco de Talentos":"banco",
+            "Declinou":"declinou"
         }[c.status];
 
         const tr = document.createElement("tr");
@@ -1066,6 +1068,7 @@ function atualizarRelatorio() {
     document.getElementById("relAgendados").textContent = contar("Agendado");
     document.getElementById("relDesistiu").textContent = contar("Desistiu");
     document.getElementById("relFaltas").textContent = contar("Não compareceu");
+    
 
     const tabela = document.getElementById("tabelaRelatorio");
     tabela.innerHTML = "";
