@@ -232,15 +232,75 @@ def register(d: RegisterIn, s: Session = Depends(db)):
 
 @api.post("/auth/login")
 def login(d: LoginIn, s: Session = Depends(db)):
-    u = s.scalar(select(Recruiter).where(Recruiter.email == d.email.strip().lower()))
+    email = d.email.strip().lower()
+
+    u = s.scalar(
+        select(Recruiter).where(Recruiter.email == email)
+    )
+
     if not u or not check_password(d.password, u.password_hash):
         raise HTTPException(401, "E-mail ou senha inválidos.")
+
     if not u.approved:
         raise HTTPException(403, "Seu cadastro ainda aguarda aprovação.")
-    exp = datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS)
-    token = jwt.encode({"sub": str(u.id), "exp": exp}, JWT_SECRET, algorithm="HS256")
-    return {"access_token": token, "token_type": "bearer", "recruiter": public(u)}
 
+    now = datetime.now(timezone.utc)
+
+    previous = s.scalar(
+        select(RecruiterVerification)
+        .where(
+            RecruiterVerification.recruiter_id == u.id,
+            RecruiterVerification.used == False
+        )
+        .order_by(RecruiterVerification.created_at.desc())
+    )
+
+    if previous and previous.created_at > now - timedelta(seconds=60):
+        raise HTTPException(429, "Aguarde 60 segundos para solicitar outro código.")
+
+    s.query(RecruiterVerification).filter(
+        RecruiterVerification.recruiter_id == u.id,
+        RecruiterVerification.used == False
+    ).update({"used": True})
+
+    code = generate_otp()
+
+    verification = RecruiterVerification(
+        recruiter_id=u.id,
+        code_hash=hash_otp(u.id, code),
+        created_at=now,
+        expires_at=now + timedelta(minutes=5),
+        attempts=0,
+        used=False
+    )
+
+    s.add(verification)
+    s.commit()
+
+    try:
+        resend.api_key = os.getenv("RESEND_API_KEY")
+
+        resend.Emails.send({
+            "from": os.getenv("RESEND_FROM_EMAIL"),
+            "to": [u.email],
+            "subject": "Código de verificação",
+            "html": f"""
+                <h2>Confirmação de acesso</h2>
+                <p>Seu código de verificação é:</p>
+                <h1>{code}</h1>
+                <p>Este código expira em 5 minutos.</p>
+            """
+        })
+
+    except Exception:
+        s.delete(verification)
+        s.commit()
+        raise HTTPException(500, "Erro ao enviar código por e-mail.")
+
+    return {
+        "message": "Código enviado para seu e-mail.",
+        "verification_required": True
+    }
 
 @api.get("/auth/pending")
 def pending(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
