@@ -3,4 +3,5 @@ uvicorn[standard]
 sqlalchemy>=2
 psycopg[binary]
 pydantic[email]
-PyJWT
+PyJWT[crypto]
+httpx
