@@ -2,6 +2,7 @@ import hashlib, hmac, os, secrets
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
 import resend
+import hmac
 
 import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
@@ -23,6 +24,21 @@ TOKEN_HOURS = 12
 
 class Base(DeclarativeBase):
     pass
+
+class RecruiterVerification(Base):
+    __tablename__ = "recruiter_verifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recruiter_id: Mapped[int] = mapped_column(
+        ForeignKey("recruiters.id", ondelete="CASCADE"),
+        index=True
+    )
+    code_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used: Mapped[bool] = mapped_column(Boolean, default=False)
+
 
 
 class Recruiter(Base):
@@ -196,19 +212,7 @@ def enviar_codigo_email(email_destino, codigo):
             "mensagem": "Não foi possível enviar o código."
         }
 
-class RecruiterVerification(Base):
-    __tablename__ = "recruiter_verifications"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    recruiter_id: Mapped[int] = mapped_column(
-        ForeignKey("recruiters.id", ondelete="CASCADE"),
-        index=True
-    )
-    code_hash: Mapped[str] = mapped_column(String(64))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    attempts: Mapped[int] = mapped_column(Integer, default=0)
-    used: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 api = APIRouter(prefix="/api")
