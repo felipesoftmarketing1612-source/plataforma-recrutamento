@@ -1,7 +1,6 @@
 import hashlib
 import hmac
 import os
-import secrets
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
 
@@ -13,7 +12,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy import (
     Boolean,
     Date,
-    DateTime,
     ForeignKey,
     Integer,
     String,
@@ -29,17 +27,40 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 # CONFIGURAÇÃO DO BANCO DE DADOS E DO TOKEN
 # ============================================================
 
-url = os.getenv(
-    "DATABASE_URL",
-    "postgresql://app:app@localhost:5432/recrutamento",
-)
-url = url.replace("postgres://", "postgresql://", 1)
-url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+# No Railway, configure DATABASE_URL com a referência do PostgreSQL.
+# Não use um banco local como fallback em produção.
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-engine = create_engine(url, pool_pre_ping=True)
+if not DATABASE_URL:
+    raise RuntimeError(
+        "A variável DATABASE_URL não está configurada. "
+        "Configure-a no serviço backend do Railway."
+    )
+
+# Compatibilidade com URLs fornecidas por diferentes provedores.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1,
+    )
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
-JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
+# Configure uma chave fixa e secreta chamada JWT_SECRET no Railway.
+# Não gere uma chave nova a cada reinicialização, pois isso invalida sessões.
+JWT_SECRET = os.getenv("JWT_SECRET")
+
+if not JWT_SECRET:
+    raise RuntimeError(
+        "A variável JWT_SECRET não está configurada. "
+        "Defina uma chave secreta fixa nas variáveis do Railway."
+    )
+
 TOKEN_HOURS = 12
 
 
@@ -80,6 +101,7 @@ class Candidate(Base):
     status: Mapped[str] = mapped_column(String(30), default="Agendado")
 
 
+# Cria somente tabelas ausentes; não apaga tabelas nem registros existentes.
 Base.metadata.create_all(engine)
 
 
@@ -135,7 +157,7 @@ class LoginIn(BaseModel):
 # ============================================================
 
 def hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
+    salt = os.urandom(16)
     hashed = hashlib.scrypt(
         password.encode("utf-8"),
         salt=salt,
@@ -176,7 +198,7 @@ def db():
 
 
 # ============================================================
-# ADMINISTRADOR INICIAL (OPCIONAL, VIA VARIABLES DO RAILWAY)
+# ADMINISTRADOR INICIAL (OPCIONAL, VIA VARIÁVEIS DO RAILWAY)
 # ============================================================
 
 def seed_admin():
@@ -193,6 +215,7 @@ def seed_admin():
             select(Recruiter).where(Recruiter.email == normalized_email)
         )
 
+        # Não altera nem sobrescreve usuários já existentes.
         if not existing:
             session.add(
                 Recruiter(
