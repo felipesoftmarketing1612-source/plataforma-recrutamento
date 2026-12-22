@@ -628,10 +628,14 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 <script>
 
 const API_BASE = window.SOFTMARKETING_API_URL || "/api";
+const accessToken = sessionStorage.getItem("accessToken");
+if (!accessToken) window.location.replace("login.html");
+
 const apiFetch = async (path, options = {}) => {
     const response = await fetch(`${API_BASE}${path}`, {
         ...options,
         headers: {
+            Authorization: `Bearer ${accessToken}`,
             ...(options.body ? {"Content-Type": "application/json"} : {}),
             ...options.headers
         }
@@ -684,21 +688,14 @@ function renderizarListaRecrutadores() {
     });
 }
 
-// Preenchido pelo servidor a partir da sessão (cookie HttpOnly).
-let funcionario = null;
+const funcionario = JSON.parse(
+    sessionStorage.getItem("funcionarioLogado") || "null"
+);
 
-async function iniciarSessao() {
-    try {
-        funcionario = await apiFetch("/auth/me");
-    } catch (error) {
-        return;
-    }
+if (funcionario) {
     document.getElementById("nomeUsuario").textContent = funcionario.name;
     document.getElementById("avatar").textContent =
         funcionario.name.substring(0,2).toUpperCase();
-    document.getElementById("relatorioRecrutador").value = "";
-    carregarRecrutadores();
-    carregarCandidatos();
 }
 
 function atualizarIndicadoresPeriodo() {
@@ -1333,20 +1330,19 @@ function irPara(id, elemento) {
     if (id === "relatorios") atualizarRelatorio();
 }
 
-async function sair() {
-    try {
-        const response = await fetch(`${API_BASE}/auth/logout`, {method: "POST"});
-        if (!response.ok) throw new Error();
-    } catch (error) {
-        alert("Não foi possível sair. Verifique sua conexão e tente novamente.");
-        return;
-    }
+function sair() {
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("funcionarioLogado");
     window.location.href = "login.html";
 }
 
 renderizarListaRecrutadores();
 document.getElementById("agendaData").value = dataISO(agendaDataAtual);
-iniciarSessao();
+if (accessToken && funcionario) {
+    document.getElementById("relatorioRecrutador").value = "";
+    carregarRecrutadores();
+    carregarCandidatos();
+}
 
 </script>
 

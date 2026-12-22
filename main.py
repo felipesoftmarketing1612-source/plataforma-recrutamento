@@ -1,31 +1,22 @@
-import hashlib, hmac, logging, os, secrets
+import hashlib, hmac, os, secrets
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
-from urllib.parse import urlsplit
 
 import jwt
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, String, Text, Time, create_engine, delete, select
+from sqlalchemy import Boolean, Date, String, Text, Time, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
-
-import google_oauth
 
 url = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/recrutamento")
 url = url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
 engine = create_engine(url, pool_pre_ping=True)
 SessionLocal = sessionmaker(engine)
 
-# Defina SESSION_SECRET em produção (JWT_SECRET é aceito como alternativa).
-SESSION_SECRET = os.getenv("SESSION_SECRET") or os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
-SESSION_HOURS = 12
-SESSION_COOKIE = "session"
-OAUTH_COOKIE = "oauth_flow"
-# Só desligue para testar em http:// fora de localhost.
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true").lower() != "false"
-log = logging.getLogger("uvicorn.error")
+JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)  # defina JWT_SECRET em produção
+TOKEN_HOURS = 12
 
 
 class Base(DeclarativeBase):
@@ -40,14 +31,6 @@ class Recruiter(Base):
     password_hash: Mapped[str] = mapped_column(String(300))
     role: Mapped[str] = mapped_column(String(20), default="recruiter")
     approved: Mapped[bool] = mapped_column(Boolean, default=False)
-
-
-class UserSession(Base):
-    __tablename__ = "user_sessions"
-    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)  # o token em si nunca é gravado
-    recruiter_id: Mapped[int] = mapped_column(ForeignKey("recruiters.id", ondelete="CASCADE"))
-    method: Mapped[str] = mapped_column(String(10))  # "password" ou "google"
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Candidate(Base):
@@ -142,53 +125,19 @@ def db():
         yield s
 
 
-def google_allowed(email: str) -> bool:
-    """Contas Google liberadas: ALLOWED_EMAILS (separados por vírgula) e o ADMIN_EMAIL."""
-    listed = f"{os.getenv('ALLOWED_EMAILS', '')},{os.getenv('ADMIN_EMAIL', '')}"
-    allowed = {e.strip().lower() for e in listed.replace(";", ",").split(",") if e.strip()}
-    return email.strip().lower() in allowed
+bearer = HTTPBearer(auto_error=False)
 
 
-def token_hash(token: str) -> str:
-    return hmac.new(SESSION_SECRET.encode(), token.encode(), hashlib.sha256).hexdigest()
-
-
-def end_session(request: Request, s: Session):
-    token = request.cookies.get(SESSION_COOKIE)
-    if token:
-        s.execute(delete(UserSession).where(UserSession.token_hash == token_hash(token)))
-
-
-def start_session(request: Request, response: Response, s: Session, user: Recruiter, method: str):
-    end_session(request, s)  # renova o identificador a cada autenticação
-    s.execute(delete(UserSession).where(UserSession.expires_at < datetime.now(timezone.utc)))
-    token = secrets.token_urlsafe(32)
-    s.add(UserSession(token_hash=token_hash(token), recruiter_id=user.id, method=method,
-                      expires_at=datetime.now(timezone.utc) + timedelta(hours=SESSION_HOURS)))
-    s.commit()
-    response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_HOURS * 3600, path="/",
-                        httponly=True, secure=COOKIE_SECURE, samesite="lax")
-
-
-def session_user(request: Request, s: Session) -> Optional[Recruiter]:
-    token = request.cookies.get(SESSION_COOKIE)
-    if not token:
-        return None
-    row = s.get(UserSession, token_hash(token))
-    if not row or row.expires_at <= datetime.now(timezone.utc):
-        return None
-    user = s.get(Recruiter, row.recruiter_id)
+def current_user(cred: Optional[HTTPAuthorizationCredentials] = Depends(bearer), s: Session = Depends(db)) -> Recruiter:
+    if not cred:
+        raise HTTPException(401, "Não autenticado.")
+    try:
+        data = jwt.decode(cred.credentials, JWT_SECRET, algorithms=["HS256"])
+        user = s.get(Recruiter, int(data["sub"]))
+    except Exception:
+        raise HTTPException(401, "Sessão inválida ou expirada.")
     if not user or not user.approved:
-        return None
-    if row.method == "google" and not google_allowed(user.email):
-        return None
-    return user
-
-
-def current_user(request: Request, s: Session = Depends(db)) -> Recruiter:
-    user = session_user(request, s)
-    if not user:
-        raise HTTPException(401, "Não autenticado ou sessão expirada.")
+        raise HTTPException(401, "Sessão inválida ou expirada.")
     return user
 
 
@@ -218,26 +167,15 @@ def register(d: RegisterIn, s: Session = Depends(db)):
 
 
 @api.post("/auth/login")
-def login(d: LoginIn, request: Request, response: Response, s: Session = Depends(db)):
+def login(d: LoginIn, s: Session = Depends(db)):
     u = s.scalar(select(Recruiter).where(Recruiter.email == d.email.strip().lower()))
     if not u or not check_password(d.password, u.password_hash):
         raise HTTPException(401, "E-mail ou senha inválidos.")
     if not u.approved:
         raise HTTPException(403, "Seu cadastro ainda aguarda aprovação.")
-    start_session(request, response, s, u, "password")
-    return {"recruiter": public(u)}
-
-
-@api.get("/auth/me")
-def me(u: Recruiter = Depends(current_user)):
-    return public(u)
-
-
-@api.post("/auth/logout", status_code=204)
-def logout(request: Request, response: Response, s: Session = Depends(db)):
-    end_session(request, s)
-    s.commit()
-    response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, secure=COOKIE_SECURE, samesite="lax")
+    exp = datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS)
+    token = jwt.encode({"sub": str(u.id), "exp": exp}, JWT_SECRET, algorithm="HS256")
+    return {"access_token": token, "token_type": "bearer", "recruiter": public(u)}
 
 
 @api.get("/auth/pending")
@@ -309,93 +247,6 @@ def delete_candidate(cid: int, _: Recruiter = Depends(current_user), s: Session 
     s.commit()
 
 
-oauth = APIRouter(prefix="/auth/google")
-
-
-def login_error(code: str) -> RedirectResponse:
-    response = RedirectResponse(f"/login.html?erro={code}", 302)
-    response.delete_cookie(OAUTH_COOKIE, path="/auth/google")
-    return response
-
-
-@oauth.get("/login")
-def google_login():
-    if not google_oauth.config():
-        return login_error("config")
-    url, flow = google_oauth.authorization_request()
-    flow["exp"] = datetime.now(timezone.utc) + timedelta(minutes=10)
-    response = RedirectResponse(url, 302)
-    response.set_cookie(OAUTH_COOKIE, jwt.encode(flow, SESSION_SECRET, algorithm="HS256"), max_age=600,
-                        path="/auth/google", httponly=True, secure=COOKIE_SECURE, samesite="lax")
-    return response
-
-
-@oauth.get("/callback")
-def google_callback(request: Request, code: str = "", state: str = "", error: str = "",
-                    s: Session = Depends(db)):
-    if not google_oauth.config():
-        return login_error("config")
-    try:
-        flow = jwt.decode(request.cookies.get(OAUTH_COOKIE, ""), SESSION_SECRET, algorithms=["HS256"])
-    except jwt.PyJWTError:
-        return login_error("expirado")
-    if not secrets.compare_digest(state.encode(), flow["state"].encode()):
-        return login_error("expirado")
-    if error or not code:
-        return login_error("cancelado")
-    try:
-        claims = google_oauth.identity(code, flow)
-    except Exception as exc:
-        log.warning("Falha no login com Google: %s", type(exc).__name__)
-        return login_error("falha")
-
-    email = claims["email"].strip().lower()
-    if not google_allowed(email):
-        return login_error("nao_autorizado")
-    user = s.scalar(select(Recruiter).where(Recruiter.email == email))
-    if not user or not user.approved:
-        if not user:
-            user = Recruiter(email=email, name=(claims.get("name") or email.split("@")[0])[:120])
-            s.add(user)
-        # Descarta a senha de um cadastro nunca aprovado: quem o criou pode não ser o dono do e-mail.
-        user.password_hash = "google"
-        user.approved = True
-        s.commit()
-
-    response = RedirectResponse("/index.html", 302)
-    response.delete_cookie(OAUTH_COOKIE, path="/auth/google")
-    start_session(request, response, s, user, "google")
-    return response
-
-
-class ProtectedStatic(StaticFiles):
-    """Só a tela de login e o favicon são públicos; o restante exige sessão válida."""
-    PUBLIC = {"login.html", "favicon.ico"}
-
-    async def get_response(self, path, scope):
-        if path in self.PUBLIC:
-            return await super().get_response(path, scope)
-        with SessionLocal() as s:
-            if not session_user(Request(scope), s):
-                return RedirectResponse("/login.html", 302, headers={"Cache-Control": "no-store"})
-        response = await super().get_response(path, scope)
-        response.headers["Cache-Control"] = "no-store"
-        return response
-
-
-app = FastAPI(title="Plataforma de Recrutamento", docs_url=None, redoc_url=None, openapi_url=None)
-
-
-@app.middleware("http")
-async def same_origin(request: Request, call_next):
-    """Proteção CSRF das APIs: escritas vindas de outra origem são recusadas."""
-    origin = request.headers.get("origin")
-    if request.method not in ("GET", "HEAD", "OPTIONS") and origin \
-            and urlsplit(origin).netloc != request.headers.get("host"):
-        return JSONResponse({"detail": "Origem não permitida."}, 403)
-    return await call_next(request)
-
-
+app = FastAPI(title="Plataforma de Recrutamento")
 app.include_router(api)
-app.include_router(oauth)
-app.mount("/", ProtectedStatic(directory="static", html=True), name="static")
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
