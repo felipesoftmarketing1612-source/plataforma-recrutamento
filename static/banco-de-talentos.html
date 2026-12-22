@@ -54,12 +54,14 @@ button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);bo
 </div>
 </main>
 <script>
+const token=sessionStorage.getItem("accessToken");
+if(!token)location.replace("login.html");
 const BANCO=["Banco de Talentos","Reprovado","Desistiu","Não compareceu"];
 let todos=[],sel=null;
 const $=id=>document.getElementById(id);
 async function api(path,opt={}){
-  const r=await fetch("/api"+path,{...opt,headers:opt.body?{"Content-Type":"application/json"}:{}});
-  if(r.status===401)location.replace("login.html");
+  const r=await fetch("/api"+path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(r.status===401){sessionStorage.removeItem("accessToken");location.replace("login.html");}
   const j=r.status===204?null:await r.json();
   if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"Erro na operação.");
   return j;
