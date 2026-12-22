@@ -1,4 +1,5 @@
 import hashlib, hmac, os, secrets
+from werkzeug.security import check_password_hash
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
 
