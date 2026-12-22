@@ -1,14 +1,16 @@
 import hashlib, hmac, os, secrets
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
+import resend
 
 import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, Date, String, Text, Time, create_engine, select
+from sqlalchemy import Boolean, Date, String, Text, Time, create_engine, select, DateTime, Integer, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from datetime import datetime
 
 url = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/recrutamento")
 url = url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
@@ -156,6 +158,58 @@ def validar_codigo(codigo_digitado, codigo_hash):
     hash_digitado = gerar_hash_codigo(codigo_digitado)
 
     return secrets.compare_digest(hash_digitado, codigo_hash)
+
+def enviar_codigo_email(email_destino, codigo):
+    try:
+        resend.api_key = os.environ["RESEND_API_KEY"]
+
+        params = {
+            "from": "Sistema <onboarding@resend.dev>",
+            "to": [email_destino],
+            "subject": "Código de segurança - Seu Sistema",
+            "html": f"""
+                <div style="font-family: Arial; padding: 20px;">
+                    <h2>Verificação de segurança</h2>
+                    <p>Seu código de acesso é:</p>
+                    <h1 style="letter-spacing: 8px;">
+                        {codigo}
+                    </h1>
+                    <p>Este código expira em 5 minutos.</p>
+                    <p>Se você não solicitou este código,
+                    ignore este e-mail.</p>
+                </div>
+            """
+        }
+
+        resposta = resend.Emails.send(params)
+
+        return {
+            "sucesso": True,
+            "resposta": resposta
+        }
+
+    except Exception as erro:
+        print("Erro ao enviar e-mail:", erro)
+
+        return {
+            "sucesso": False,
+            "mensagem": "Não foi possível enviar o código."
+        }
+
+class RecruiterVerification(Base):
+    __tablename__ = "recruiter_verifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recruiter_id: Mapped[int] = mapped_column(
+        ForeignKey("recruiters.id", ondelete="CASCADE"),
+        index=True
+    )
+    code_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used: Mapped[bool] = mapped_column(Boolean, default=False)
+
 
 api = APIRouter(prefix="/api")
 
