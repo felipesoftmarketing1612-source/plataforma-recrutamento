@@ -36,12 +36,45 @@ from sqlalchemy.orm import (
     relationship,
 )
 
-url = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/recrutamento")
-url = url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
-engine = create_engine(url, pool_pre_ping=True)
-SessionLocal = sessionmaker(engine)
 
-JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)  # defina JWT_SECRET em produção
+# ============================================================
+# CONFIGURAÇÃO DO BANCO DE DADOS E DO TOKEN
+# ============================================================
+
+# No Railway, configure DATABASE_URL com a referência do PostgreSQL.
+# Não use um banco local como fallback em produção.
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError(
+        "A variável DATABASE_URL não está configurada. "
+        "Configure-a no serviço backend do Railway."
+    )
+
+# Compatibilidade com URLs fornecidas por diferentes provedores.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1,
+    )
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+
+# Configure uma chave fixa e secreta chamada JWT_SECRET no Railway.
+# Não gere uma chave nova a cada reinicialização, pois isso invalida sessões.
+JWT_SECRET = os.getenv("JWT_SECRET")
+
+if not JWT_SECRET:
+    raise RuntimeError(
+        "A variável JWT_SECRET não está configurada. "
+        "Defina uma chave secreta fixa nas variáveis do Railway."
+    )
+
 TOKEN_HOURS = 12
 
 
@@ -64,6 +97,7 @@ class Operation(Base):
 
 class Recruiter(Base):
     __tablename__ = "recruiters"
+
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(200), unique=True)
@@ -77,12 +111,12 @@ class Candidate(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
-    email: Mapped[Optional[str]] = mapped_column(String(200))
-    phone: Mapped[Optional[str]] = mapped_column(String(30))
+    email: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    phone: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
     cpf: Mapped[str] = mapped_column(String(14), unique=True)
-    address: Mapped[Optional[str]] = mapped_column(String(300))
-    birth_date: Mapped[Optional[date]] = mapped_column(Date)
-    notes: Mapped[Optional[str]] = mapped_column(Text)
+    address: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+    birth_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     job_vacancy: Mapped[str] = mapped_column(String(150))
 
     operation_id: Mapped[Optional[int]] = mapped_column(
@@ -127,6 +161,7 @@ class CandidateIn(BaseModel):
 
 class CandidateOut(CandidateIn):
     id: int
+
     model_config = {"from_attributes": True}
 
 
@@ -141,168 +176,392 @@ class LoginIn(BaseModel):
     password: str
 
 
-def hash_password(p: str) -> str:
-    salt = secrets.token_bytes(16)
-    h = hashlib.scrypt(p.encode(), salt=salt, n=2**14, r=8, p=1)
-    return f"{salt.hex()}${h.hex()}"
+# ============================================================
+# FUNÇÕES AUXILIARES
+# ============================================================
+
+def hash_password(password: str) -> str:
+    salt = os.urandom(16)
+    hashed = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=2**14,
+        r=8,
+        p=1,
+    )
+    return f"{salt.hex()}${hashed.hex()}"
 
 
-def check_password(p: str, stored: str) -> bool:
+def check_password(password: str, stored: str) -> bool:
     try:
-        salt, h = stored.split("$")
-        calc = hashlib.scrypt(p.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1)
-        return hmac.compare_digest(calc.hex(), h)
-    except Exception:
+        salt_hex, hash_hex = stored.split("$", 1)
+        calculated = hashlib.scrypt(
+            password.encode("utf-8"),
+            salt=bytes.fromhex(salt_hex),
+            n=2**14,
+            r=8,
+            p=1,
+        )
+        return hmac.compare_digest(calculated.hex(), hash_hex)
+    except (ValueError, TypeError, AttributeError):
         return False
 
 
-def public(r: Recruiter) -> dict:
-    return {"id": r.id, "name": r.name, "email": r.email, "role": r.role}
+def public(recruiter: Recruiter) -> dict:
+    return {
+        "id": recruiter.id,
+        "name": recruiter.name,
+        "email": recruiter.email,
+        "role": recruiter.role,
+    }
 
 
-Base.metadata.create_all(engine)
+def db():
+    with SessionLocal() as session:
+        yield session
 
+
+# ============================================================
+# ADMINISTRADOR INICIAL (OPCIONAL, VIA VARIÁVEIS DO RAILWAY)
+# ============================================================
 
 def seed_admin():
-    email, password = os.getenv("ADMIN_EMAIL"), os.getenv("ADMIN_PASSWORD")
+    email = os.getenv("ADMIN_EMAIL")
+    password = os.getenv("ADMIN_PASSWORD")
+
     if not email or not password:
         return
-    with SessionLocal() as s:
-        if not s.scalar(select(Recruiter).where(Recruiter.email == email.lower())):
-            s.add(Recruiter(name=os.getenv("ADMIN_NAME", "Administrador"), email=email.lower(),
-                            password_hash=hash_password(password), role="admin", approved=True))
-            s.commit()
+
+    normalized_email = email.strip().lower()
+
+    with SessionLocal() as session:
+        existing = session.scalar(
+            select(Recruiter).where(Recruiter.email == normalized_email)
+        )
+
+        # Não altera nem sobrescreve usuários já existentes.
+        if not existing:
+            session.add(
+                Recruiter(
+                    name=os.getenv("ADMIN_NAME", "Administrador"),
+                    email=normalized_email,
+                    password_hash=hash_password(password),
+                    role="admin",
+                    approved=True,
+                )
+            )
+            session.commit()
 
 
 seed_admin()
 
 
-def db():
-    with SessionLocal() as s:
-        yield s
-
+# ============================================================
+# AUTENTICAÇÃO JWT
+# ============================================================
 
 bearer = HTTPBearer(auto_error=False)
 
 
-def current_user(cred: Optional[HTTPAuthorizationCredentials] = Depends(bearer), s: Session = Depends(db)) -> Recruiter:
+def current_user(
+    cred: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+    session: Session = Depends(db),
+) -> Recruiter:
     if not cred:
-        raise HTTPException(401, "Não autenticado.")
+        raise HTTPException(status_code=401, detail="Não autenticado.")
+
     try:
-        data = jwt.decode(cred.credentials, JWT_SECRET, algorithms=["HS256"])
-        user = s.get(Recruiter, int(data["sub"]))
+        data = jwt.decode(
+            cred.credentials,
+            JWT_SECRET,
+            algorithms=["HS256"],
+        )
+        recruiter_id = int(data["sub"])
+        user = session.get(Recruiter, recruiter_id)
     except Exception:
-        raise HTTPException(401, "Sessão inválida ou expirada.")
+        raise HTTPException(
+            status_code=401,
+            detail="Sessão inválida ou expirada.",
+        )
+
     if not user or not user.approved:
-        raise HTTPException(401, "Sessão inválida ou expirada.")
+        raise HTTPException(
+            status_code=401,
+            detail="Sessão inválida ou expirada.",
+        )
+
     return user
 
 
-def admin_only(u: Recruiter = Depends(current_user)) -> Recruiter:
-    if u.role != "admin":
-        raise HTTPException(403, "Apenas administradores.")
-    return u
+def admin_only(user: Recruiter = Depends(current_user)) -> Recruiter:
+    if user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Apenas administradores.",
+        )
+    return user
 
+
+# ============================================================
+# ROTAS
+# ============================================================
 
 api = APIRouter(prefix="/api")
 
 
 @api.get("/health")
-def health(s: Session = Depends(db)):
-    s.execute(select(1))
+def health(session: Session = Depends(db)):
+    session.execute(select(1))
     return {"ok": True}
 
 
-@api.post("/auth/register", status_code=201)
-def register(d: RegisterIn, s: Session = Depends(db)):
-    email = d.email.strip().lower()
-    if s.scalar(select(Recruiter).where(Recruiter.email == email)):
-        raise HTTPException(409, "E-mail já cadastrado.")
-    s.add(Recruiter(name=d.name.strip(), email=email, password_hash=hash_password(d.password)))
-    s.commit()
-    return {"message": "Cadastro enviado. Aguarde a aprovação de um administrador."}
+# ------------------------------------------------------------
+# CADASTRO
+# ------------------------------------------------------------
 
+@api.post("/auth/register", status_code=201)
+def register(data: RegisterIn, session: Session = Depends(db)):
+    email = data.email.strip().lower()
+
+    existing = session.scalar(
+        select(Recruiter).where(Recruiter.email == email)
+    )
+
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail="E-mail já cadastrado.",
+        )
+
+    recruiter = Recruiter(
+        name=data.name.strip(),
+        email=email,
+        password_hash=hash_password(data.password),
+    )
+
+    session.add(recruiter)
+    session.commit()
+
+    return {
+        "message": "Cadastro enviado. Aguarde a aprovação de um administrador."
+    }
+
+
+# ------------------------------------------------------------
+# LOGIN SEM AUTENTICAÇÃO DE DOIS FATORES
+# ------------------------------------------------------------
 
 @api.post("/auth/login")
-def login(d: LoginIn, s: Session = Depends(db)):
-    u = s.scalar(select(Recruiter).where(Recruiter.email == d.email.strip().lower()))
-    if not u or not check_password(d.password, u.password_hash):
-        raise HTTPException(401, "E-mail ou senha inválidos.")
-    if not u.approved:
-        raise HTTPException(403, "Seu cadastro ainda aguarda aprovação.")
-    exp = datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS)
-    token = jwt.encode({"sub": str(u.id), "exp": exp}, JWT_SECRET, algorithm="HS256")
-    return {"access_token": token, "token_type": "bearer", "recruiter": public(u)}
+def login(data: LoginIn, session: Session = Depends(db)):
+    email = data.email.strip().lower()
 
+    user = session.scalar(
+        select(Recruiter).where(Recruiter.email == email)
+    )
+
+    if not user or not check_password(data.password, user.password_hash):
+        raise HTTPException(
+            status_code=401,
+            detail="E-mail ou senha inválidos.",
+        )
+
+    if not user.approved:
+        raise HTTPException(
+            status_code=403,
+            detail="Seu cadastro ainda aguarda aprovação.",
+        )
+
+    expiration = datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS)
+
+    token = jwt.encode(
+        {
+            "sub": str(user.id),
+            "exp": expiration,
+        },
+        JWT_SECRET,
+        algorithm="HS256",
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": public(user),
+    }
+
+
+# ------------------------------------------------------------
+# ADMINISTRAÇÃO DE USUÁRIOS
+# ------------------------------------------------------------
 
 @api.get("/auth/pending")
-def pending(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
-    rows = s.scalars(select(Recruiter).where(Recruiter.approved == False).order_by(Recruiter.id)).all()  # noqa: E712
-    return [public(r) for r in rows]
+def pending(
+    _: Recruiter = Depends(admin_only),
+    session: Session = Depends(db),
+):
+    rows = session.scalars(
+        select(Recruiter)
+        .where(Recruiter.approved == False)  # noqa: E712
+        .order_by(Recruiter.id)
+    ).all()
+
+    return [public(recruiter) for recruiter in rows]
 
 
 @api.patch("/auth/{rid}/approve")
-def approve(rid: int, _: Recruiter = Depends(admin_only), s: Session = Depends(db)):
-    r = s.get(Recruiter, rid)
-    if not r:
-        raise HTTPException(404, "Cadastro não encontrado.")
-    r.approved = True
-    s.commit()
-    return public(r)
+def approve(
+    rid: int,
+    _: Recruiter = Depends(admin_only),
+    session: Session = Depends(db),
+):
+    recruiter = session.get(Recruiter, rid)
+
+    if not recruiter:
+        raise HTTPException(
+            status_code=404,
+            detail="Cadastro não encontrado.",
+        )
+
+    recruiter.approved = True
+    session.commit()
+
+    return public(recruiter)
 
 
 @api.get("/recruiters")
-def recruiters(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
-    rows = s.scalars(select(Recruiter).where(Recruiter.approved == True).order_by(Recruiter.name)).all()  # noqa: E712
-    return [{"id": r.id, "name": r.name} for r in rows]
+def recruiters(
+    _: Recruiter = Depends(current_user),
+    session: Session = Depends(db),
+):
+    rows = session.scalars(
+        select(Recruiter)
+        .where(Recruiter.approved == True)  # noqa: E712
+        .order_by(Recruiter.name)
+    ).all()
 
+    return [
+        {"id": recruiter.id, "name": recruiter.name}
+        for recruiter in rows
+    ]
+
+
+# ------------------------------------------------------------
+# CANDIDATOS
+# ------------------------------------------------------------
 
 def check_status(status: str):
     if status not in STATUSES:
-        raise HTTPException(422, "Status inválido.")
+        raise HTTPException(
+            status_code=422,
+            detail="Status inválido.",
+        )
 
 
 @api.get("/candidates", response_model=list[CandidateOut])
-def list_candidates(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
-    return s.scalars(select(Candidate).order_by(Candidate.interview_date.desc(), Candidate.interview_time)).all()
+def list_candidates(
+    _: Recruiter = Depends(current_user),
+    session: Session = Depends(db),
+):
+    return session.scalars(
+        select(Candidate).order_by(
+            Candidate.interview_date.desc(),
+            Candidate.interview_time,
+        )
+    ).all()
 
 
-@api.post("/candidates", response_model=CandidateOut, status_code=201)
-def create_candidate(c: CandidateIn, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
-    check_status(c.status)
-    if s.scalar(select(Candidate).where(Candidate.cpf == c.cpf)):
-        raise HTTPException(409, "CPF já cadastrado.")
-    o = Candidate(**c.model_dump())
-    s.add(o)
-    s.commit()
-    s.refresh(o)
-    return o
+@api.post(
+    "/candidates",
+    response_model=CandidateOut,
+    status_code=201,
+)
+def create_candidate(
+    candidate: CandidateIn,
+    _: Recruiter = Depends(current_user),
+    session: Session = Depends(db),
+):
+    check_status(candidate.status)
+
+    existing = session.scalar(
+        select(Candidate).where(Candidate.cpf == candidate.cpf)
+    )
+
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail="CPF já cadastrado.",
+        )
+
+    new_candidate = Candidate(**candidate.model_dump())
+    session.add(new_candidate)
+    session.commit()
+    session.refresh(new_candidate)
+
+    return new_candidate
 
 
-@api.patch("/candidates/{cid}", response_model=CandidateOut)
-def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
-    check_status(c.status)
-    o = s.get(Candidate, cid)
-    if not o:
-        raise HTTPException(404, "Candidato não encontrado.")
-    dup = s.scalar(select(Candidate).where(Candidate.cpf == c.cpf, Candidate.id != cid))
-    if dup:
-        raise HTTPException(409, "CPF já cadastrado.")
-    for k, v in c.model_dump().items():
-        setattr(o, k, v)
-    s.commit()
-    s.refresh(o)
-    return o
+@api.patch(
+    "/candidates/{cid}",
+    response_model=CandidateOut,
+)
+def update_candidate(
+    cid: int,
+    candidate: CandidateIn,
+    _: Recruiter = Depends(current_user),
+    session: Session = Depends(db),
+):
+    check_status(candidate.status)
+
+    existing_candidate = session.get(Candidate, cid)
+
+    if not existing_candidate:
+        raise HTTPException(
+            status_code=404,
+            detail="Candidato não encontrado.",
+        )
+
+    duplicate = session.scalar(
+        select(Candidate).where(
+            Candidate.cpf == candidate.cpf,
+            Candidate.id != cid,
+        )
+    )
+
+    if duplicate:
+        raise HTTPException(
+            status_code=409,
+            detail="CPF já cadastrado.",
+        )
+
+    for key, value in candidate.model_dump().items():
+        setattr(existing_candidate, key, value)
+
+    session.commit()
+    session.refresh(existing_candidate)
+
+    return existing_candidate
 
 
 @api.delete("/candidates/{cid}", status_code=204)
-def delete_candidate(cid: int, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
-    o = s.get(Candidate, cid)
-    if not o:
-        raise HTTPException(404, "Candidato não encontrado.")
-    s.delete(o)
-    s.commit()
+def delete_candidate(
+    cid: int,
+    _: Recruiter = Depends(current_user),
+    session: Session = Depends(db),
+):
+    candidate = session.get(Candidate, cid)
 
+    if not candidate:
+        raise HTTPException(
+            status_code=404,
+            detail="Candidato não encontrado.",
+        )
+
+    session.delete(candidate)
+    session.commit()
+
+
+# ============================================================
+# APLICAÇÃO FASTAPI
+# ============================================================
 
 app = FastAPI(title="Plataforma de Recrutamento")
 app.include_router(api)
