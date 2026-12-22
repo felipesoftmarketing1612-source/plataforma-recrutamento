@@ -1,5 +1,4 @@
 import hashlib, hmac, os, secrets
-from werkzeug.security import check_password_hash
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
 
@@ -147,6 +146,16 @@ def admin_only(u: Recruiter = Depends(current_user)) -> Recruiter:
         raise HTTPException(403, "Apenas administradores.")
     return u
 
+def gerar_codigo():
+    return str(secrets.randbelow(1000000)).zfill(6)
+
+def gerar_hash_codigo(codigo):
+     return hashlib.sha256(codigo.encode()).hexdigest()
+
+def validar_codigo(codigo_digitado, codigo_hash):
+    hash_digitado = gerar_hash_codigo(codigo_digitado)
+
+    return secrets.compare_digest(hash_digitado, codigo_hash)
 
 api = APIRouter(prefix="/api")
 
