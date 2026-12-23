@@ -17,7 +17,11 @@ main{max-width:1250px;margin:auto;padding:28px 30px}
 input{flex:1;min-width:0;padding:12px;border:1px solid var(--border);border-radius:7px;font-size:14px}
 button{padding:11px 15px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer}
 #resumo{margin:0 0 16px;color:var(--muted);font-size:13px}
-.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lista{display:flex;flex-direction:column;gap:18px}
+.area{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px}
+.area-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.area-topo h2{color:var(--dark);font-size:17px}
+.area-operacoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .operacao{background:#fff;border:1px solid var(--border);border-radius:9px;overflow:hidden}
 .operacao summary{padding:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .operacao summary::-webkit-details-marker{display:none}
@@ -31,8 +35,10 @@ button{padding:11px 15px;border:0;border-radius:7px;background:var(--primary);co
 .status{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:20px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:bold}
 .status.aprovado{background:#dcfce7;color:#15803d}
 .vazio{padding:16px 0;color:var(--muted);font-size:13px}
-@media(max-width:750px){header{padding:20px}.lista{grid-template-columns:1fr}main{padding:20px 14px}}
+@media(max-width:750px){header{padding:20px}.area-operacoes{grid-template-columns:1fr}main{padding:20px 14px}}
 </style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
 </head>
 <body>
 <header>
@@ -52,6 +58,14 @@ const token=sessionStorage.getItem("accessToken");
 if(!token)location.replace("login.html");
 const $=id=>document.getElementById(id);
 let operacoes=[],candidatos=[];
+const AREAS=[
+  {nome:"Saúde e Diagnóstico",termos:["AMIL","DENTAL","HOSPITAL","MATERNIDADE","CLINICAS","MEDICINA DIAGNOSTICA","DOCTORALIA","ERASTO GAERTNER","HPP","SAUDE","UNIMED","TASY"]},
+  {nome:"Administrativo e Recursos Humanos",termos:["ADMINISTRATIVO","DIRETORIA","FINANCEIRO","RECURSOS HUMANOS","RH SESMT","R&ST"]},
+  {nome:"Pesquisa e Inteligência",termos:["PESQUISA","INTELIGENCIA","SOFTRESEARCH"]},
+  {nome:"Tecnologia e Projetos",termos:["DESENVOLVIMENTO","PROJETOS","SQUAD","T.I"]},
+  {nome:"Energia, Saneamento e Mobilidade",termos:["COPEL","SANEPAR","METROCARD"]},
+  {nome:"Comercial e Varejo",termos:["COMERCIAL","ANGELONI","ARLEQUIM","ATRIUM","BULLLA","CNHI","COCAMAR","WEPINK"]}
+];
 
 async function api(path){
   const response=await fetch("/api"+path,{headers:{Authorization:"Bearer "+token}});
@@ -69,6 +83,12 @@ function dataFormatada(value){
   if(!value)return "Data não informada";
   const parts=value.split("-");
   return parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:value;
+}
+
+function areaDaOperacao(operation){
+  const nome=operation.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleUpperCase("pt-BR");
+  const area=AREAS.find(item=>item.termos.some(term=>nome.includes(term.normalize("NFD").replace(/[\u0300-\u036f]/g,""))));
+  return area?area.nome:"Atendimento e Operações";
 }
 
 function criarCandidato(candidate){
@@ -92,15 +112,41 @@ function renderizar(){
   let totalVinculos=0;
   let operacoesVisiveis=0;
 
+  const agrupadas=new Map();
   operacoes.forEach(operation=>{
+    const area=areaDaOperacao(operation);
+    if(!agrupadas.has(area))agrupadas.set(area,[]);
+    agrupadas.get(area).push(operation);
+  });
+
+  const areasEmOrdem=[...AREAS.map(area=>area.nome),"Atendimento e Operações"];
+  areasEmOrdem.forEach(area=>{
+    const operacoesDaArea=agrupadas.get(area)||[];
+    const areaCorresponde=area.toLocaleLowerCase("pt-BR").includes(termo);
+    const areaElement=document.createElement("section");
+    areaElement.className="area";
+    const topo=document.createElement("div");
+    topo.className="area-topo";
+    const titulo=document.createElement("h2");
+    titulo.textContent=area;
+    const operacoesArea=document.createElement("span");
+    operacoesArea.className="total";
+    operacoesArea.textContent=`${operacoesDaArea.length} operação(ões)`;
+    topo.append(titulo,operacoesArea);
+    const cards=document.createElement("div");
+    cards.className="area-operacoes";
+    let areaVisivel=false;
+
+    operacoesDaArea.forEach(operation=>{
     const vinculados=candidatos.filter(candidate=>(candidate.operations||[]).includes(operation));
     totalVinculos+=vinculados.length;
     const correspondentes=vinculados.filter(candidate=>
       [candidate.name,candidate.cpf,candidate.job_vacancy,candidate.email,candidate.phone]
         .some(value=>String(value||"").toLocaleLowerCase("pt-BR").includes(termo))
     );
-    if(termo&&!operation.toLocaleLowerCase("pt-BR").includes(termo)&&!correspondentes.length)return;
+    if(termo&&!areaCorresponde&&!operation.toLocaleLowerCase("pt-BR").includes(termo)&&!correspondentes.length)return;
 
+    areaVisivel=true;
     operacoesVisiveis++;
     const card=document.createElement("details");
     card.className="operacao";
@@ -113,7 +159,7 @@ function renderizar(){
     summary.append(name,count);
     const list=document.createElement("div");
     list.className="candidatos";
-    const mostrarTodos=!termo||operation.toLocaleLowerCase("pt-BR").includes(termo);
+    const mostrarTodos=!termo||areaCorresponde||operation.toLocaleLowerCase("pt-BR").includes(termo);
     const resultado=mostrarTodos?vinculados:correspondentes;
     if(!resultado.length){
       const empty=document.createElement("p");
@@ -124,7 +170,13 @@ function renderizar(){
       resultado.forEach(candidate=>list.appendChild(criarCandidato(candidate)));
     }
     card.append(summary,list);
-    container.appendChild(card);
+    cards.appendChild(card);
+    });
+
+    if(areaVisivel){
+      areaElement.append(topo,cards);
+      container.appendChild(areaElement);
+    }
   });
 
   $("resumo").textContent=`${operacoes.length} operações · ${totalVinculos} vínculo(s) com candidatos${termo?` · ${operacoesVisiveis} operação(ões) encontrada(s)`:""}.`;
