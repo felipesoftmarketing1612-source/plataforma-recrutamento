@@ -386,10 +386,6 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                 <input type="search" id="pesquisa"
                     placeholder="Pesquisar candidato...">
 
-                <select id="filtroOperacao" aria-label="Filtrar por operação">
-                    <option value="">Todas as operações</option>
-                </select>
-
                 <select id="filtro">
                     <option value="">Todos os status</option>
                     <option>Agendado</option>
@@ -407,7 +403,6 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                         <tr>
                             <th>CANDIDATO</th>
                             <th>VAGA</th>
-                            <th>OPERAÇÃO</th>
                             <th>DATA</th>
                             <th>RECRUTADOR</th>
                             <th>STATUS</th>
@@ -498,10 +493,6 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
         </div>
 
         <div>
-            <label>Operação</label>
-            <select id="relatorioOperacao">
-                <option value="">Todas as operações</option>
-            </select>
             <label>Status</label>
             <select id="relatorioStatus">
                 <option value="">Todos</option>
@@ -546,7 +537,6 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
                     <tr>
                         <th>Candidato</th>
                         <th>Vaga</th>
-                        <th>Operação</th>
                         <th>Data</th>
                         <th>Horário</th>
                         <th>Recrutador</th>
@@ -556,7 +546,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 
                 <tbody id="tabelaRelatorio">
                     <tr>
-                        <td colspan="7">Selecione os filtros e gere o relatório.</td>
+                        <td colspan="6">Selecione os filtros e gere o relatório.</td>
                     </tr>
                 </tbody>
             </table>
@@ -601,11 +591,6 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 
             <label>Observações</label>
             <input id="observacoes" type="text" placeholder="Informações adicionais sobre o candidato">
-
-            <label>Operação</label>
-            <select id="operacao">
-                <option value="">Carregando operações...</option>
-            </select>
 
             <label>Data da entrevista</label>
             <input id="data" type="date" required>
@@ -666,21 +651,18 @@ const fromApi = c => ({
     id: c.id, nome: c.name, email: c.email || "", telefone: c.phone || "",
     cpf: c.cpf, endereco: c.address || "", nascimento: c.birth_date || "",
     observacoes: c.notes || "", vaga: c.job_vacancy, data: c.interview_date,
-    horario: c.interview_time, recrutador: c.recruiter_name, status: c.status,
-    operation_id: c.operation_id ?? c.operation?.id ?? null
+    horario: c.interview_time, recrutador: c.recruiter_name, status: c.status
 });
 
 const toApi = c => ({
     name: c.nome, email: c.email || null, phone: c.telefone || null, cpf: c.cpf,
     address: c.endereco || null, birth_date: c.nascimento || null,
     notes: c.observacoes || null, job_vacancy: c.vaga, interview_date: c.data,
-    interview_time: c.horario, recruiter_name: c.recrutador, status: c.status,
-    operation_id: c.operation_id ? Number(c.operation_id) : null
+    interview_time: c.horario, recruiter_name: c.recrutador, status: c.status
 });
 
 let candidatos = [];
 let recrutadores = [];
-let operacoes = [];
 
 function abrirInformacoes() {
     window.open("informacoes-candidatos.html", "_blank");
@@ -760,12 +742,10 @@ function atualizar() {
         .value.toLowerCase();
 
     const filtro = document.getElementById("filtro").value;
-    const filtroOperacao = document.getElementById("filtroOperacao").value;
 
     const filtrados = candidatos.filter(c =>
         c.nome.toLowerCase().includes(pesquisa) &&
-        (!filtro || c.status === filtro) &&
-        (!filtroOperacao || String(c.operation_id || "") === String(filtroOperacao))
+        (!filtro || c.status === filtro)
     );
 
     const lista = document.getElementById("lista");
@@ -797,7 +777,6 @@ function atualizar() {
 
         const valores = [
             c.vaga,
-            nomeOperacao(c.operation_id),
             formatarData(c.data),
             c.recrutador
         ];
@@ -1054,17 +1033,6 @@ function atualizarRelatorio() {
     const selectRecrutador = document.getElementById("relatorioRecrutador");
     const recrutadorSelecionado = selectRecrutador.value;
     const status = document.getElementById("relatorioStatus").value;
-    const selectOperacao = document.getElementById("relatorioOperacao");
-    const operacaoSelecionada = selectOperacao ? selectOperacao.value : "";
-
-    if (selectOperacao && selectOperacao.options.length <= 1) {
-        operacoes.slice().sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).forEach(op => {
-            const option = document.createElement("option");
-            option.value = op.id;
-            option.textContent = op.name;
-            selectOperacao.appendChild(option);
-        });
-    }
 
     if (inicio && fim && inicio > fim) {
         alert("A data inicial não pode ser maior que a data final.");
@@ -1088,7 +1056,6 @@ function atualizarRelatorio() {
         if (fim && c.data > fim) return false;
         if (recrutadorSelecionado && c.recrutador !== recrutadorSelecionado) return false;
         if (status && c.status !== status) return false;
-        if (operacaoSelecionada && String(c.operation_id || "") !== String(operacaoSelecionada)) return false;
         return true;
     });
     const contar = nome => filtrados.filter(c => c.status === nome).length;
@@ -1107,12 +1074,12 @@ function atualizarRelatorio() {
     if (!filtrados.length) {
         const linha = tabela.insertRow();
         const celula = linha.insertCell();
-        celula.colSpan = 7;
+        celula.colSpan = 6;
         celula.textContent = "Nenhum candidato encontrado para os filtros selecionados.";
     } else {
         filtrados.forEach(c => {
             const linha = tabela.insertRow();
-            [c.nome, c.vaga, nomeOperacao(c.operation_id), formatarData(c.data), c.horario, c.recrutador, c.status]
+            [c.nome, c.vaga, formatarData(c.data), c.horario, c.recrutador, c.status]
                 .forEach(valor => {
                     const celula = linha.insertCell();
                     celula.textContent = valor || "Não informado";
@@ -1131,8 +1098,6 @@ function editarCandidato(c) {
     document.getElementById("endereco").value = c.endereco;
     document.getElementById("nascimento").value = c.nascimento;
     document.getElementById("observacoes").value = c.observacoes;
-    document.getElementById("operacao").value = c.operation_id || "";
-    document.getElementById("operacao").required = !c.operation_id;
     document.getElementById("data").value = c.data;
     document.getElementById("horario").value = (c.horario || "").slice(0, 5);
     document.getElementById("recrutador").value = c.recrutador;
@@ -1162,53 +1127,6 @@ async function excluirCandidato(c) {
         publicarParaOutrasAbas();
     } catch (error) {
         alert(error.message);
-    }
-}
-
-function nomeOperacao(operationId) {
-    if (!operationId) return "Não informada";
-    const operacao = operacoes.find(op => String(op.id) === String(operationId));
-    return operacao ? operacao.name : "Operação não encontrada";
-}
-
-async function carregarOperacoes() {
-    try {
-        operacoes = await apiFetch("/operations");
-        if (!Array.isArray(operacoes)) operacoes = [];
-
-        const selects = [
-            {element: document.getElementById("operacao"), placeholder: "Selecione uma operação"},
-            {element: document.getElementById("filtroOperacao"), placeholder: "Todas as operações"}
-        ];
-
-        selects.forEach(({element, placeholder}) => {
-            if (!element) return;
-            const valorAtual = element.value;
-            element.innerHTML = "";
-            const opcaoInicial = document.createElement("option");
-            opcaoInicial.value = "";
-            opcaoInicial.textContent = placeholder;
-            element.appendChild(opcaoInicial);
-
-            operacoes.slice().sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-                .forEach(op => {
-                    const option = document.createElement("option");
-                    option.value = op.id;
-                    option.textContent = op.name;
-                    element.appendChild(option);
-                });
-            if ([...element.options].some(option => option.value === String(valorAtual))) {
-                element.value = valorAtual;
-            }
-        });
-        atualizar();
-    } catch (error) {
-        console.error("Erro ao carregar operações:", error);
-        const select = document.getElementById("operacao");
-        if (select) {
-            select.innerHTML = '<option value="">Não foi possível carregar as operações</option>';
-        }
-        alert("Não foi possível carregar as operações. Verifique se o endpoint /api/operations está disponível no backend.");
     }
 }
 
@@ -1350,15 +1268,12 @@ ${conteudo}
 }
 
 function abrirModal() {
-    const operacao = document.getElementById("operacao");
-    if (!document.getElementById("candidateId").value) operacao.required = true;
     document.getElementById("modal").style.display = "flex";
 }
 
 function fecharModal() {
     document.getElementById("modal").style.display = "none";
     document.getElementById("form").reset();
-    document.getElementById("operacao").required = true;
     document.getElementById("tituloFormulario").textContent = "Cadastrar entrevista";
 }
 
@@ -1373,7 +1288,6 @@ document.getElementById("form").addEventListener("submit", async e => {
         endereco: document.getElementById("endereco").value.trim(),
         nascimento: document.getElementById("nascimento").value,
         observacoes: document.getElementById("observacoes").value.trim(),
-        operation_id: document.getElementById("operacao").value ? Number(document.getElementById("operacao").value) : null,
         vaga: "Operador de Telemarketing",
         data: document.getElementById("data").value,
         horario: document.getElementById("horario").value,
@@ -1382,11 +1296,6 @@ document.getElementById("form").addEventListener("submit", async e => {
     };
 
     const candidateId = document.getElementById("candidateId").value;
-    if (!candidateId && !candidato.operation_id) {
-        alert("Selecione uma operação para cadastrar o candidato.");
-        document.getElementById("operacao").focus();
-        return;
-    }
     try {
         await apiFetch(candidateId ? `/candidates/${encodeURIComponent(candidateId)}` : "/candidates", {
             method: candidateId ? "PATCH" : "POST",
@@ -1404,10 +1313,6 @@ document.getElementById("form").addEventListener("submit", async e => {
 
 document.getElementById("pesquisa").addEventListener("input", atualizar);
 document.getElementById("filtro").addEventListener("change", atualizar);
-document.getElementById("filtroOperacao").addEventListener("change", atualizar);
-if (document.getElementById("relatorioOperacao")) {
-    document.getElementById("relatorioOperacao").addEventListener("change", atualizarRelatorio);
-}
 document.getElementById("agendaData").addEventListener("change", e => {
     if (!e.target.value) return;
     agendaDataAtual = new Date(`${e.target.value}T00:00:00`);
@@ -1436,7 +1341,6 @@ document.getElementById("agendaData").value = dataISO(agendaDataAtual);
 if (accessToken && funcionario) {
     document.getElementById("relatorioRecrutador").value = "";
     carregarRecrutadores();
-    carregarOperacoes();
     carregarCandidatos();
 }
 

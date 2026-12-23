@@ -1,40 +1,14 @@
-import hashlib
-import hmac
-import os
-import secrets
-
+import hashlib, hmac, os, secrets
 from datetime import date, time, datetime, timedelta, timezone
 from typing import Optional
 
 import jwt
-
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-
 from pydantic import BaseModel, Field
-
-from sqlalchemy import (
-    Boolean,
-    Date,
-    String,
-    Text,
-    Time,
-    create_engine,
-    select,
-    Integer,
-    ForeignKey,
-    text,
-)
-
-from sqlalchemy.orm import (
-    DeclarativeBase,
-    Mapped,
-    Session,
-    mapped_column,
-    sessionmaker,
-    relationship,
-)
+from sqlalchemy import Boolean, Date, String, Text, Time, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 url = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/recrutamento")
 url = url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
@@ -45,22 +19,9 @@ JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)  # defina JWT_
 TOKEN_HOURS = 12
 
 
-
-
-
 class Base(DeclarativeBase):
     pass
 
-
-class Operation(Base):
-    __tablename__ = "operations"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(
-        String(150),
-        unique=True,
-        nullable=False
-    )
 
 class Recruiter(Base):
     __tablename__ = "recruiters"
@@ -74,7 +35,6 @@ class Recruiter(Base):
 
 class Candidate(Base):
     __tablename__ = "candidates"
-
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
     email: Mapped[Optional[str]] = mapped_column(String(200))
@@ -84,27 +44,13 @@ class Candidate(Base):
     birth_date: Mapped[Optional[date]] = mapped_column(Date)
     notes: Mapped[Optional[str]] = mapped_column(Text)
     job_vacancy: Mapped[str] = mapped_column(String(150))
-
-    operation_id: Mapped[Optional[int]] = mapped_column(
-        ForeignKey("operations.id"),
-        nullable=True
-    )
-
-    operation: Mapped[Optional["Operation"]] = relationship()
-
     interview_date: Mapped[date] = mapped_column(Date)
     interview_time: Mapped[time] = mapped_column(Time)
     recruiter_name: Mapped[str] = mapped_column(String(120))
-    status: Mapped[str] = mapped_column(
-        String(30),
-        default="Agendado"
-    )
+    status: Mapped[str] = mapped_column(String(30), default="Agendado")
 
 
 STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos"}
-
-
-
 
 
 class CandidateIn(BaseModel):
@@ -116,9 +62,6 @@ class CandidateIn(BaseModel):
     birth_date: Optional[date] = None
     notes: Optional[str] = None
     job_vacancy: str = "Operador de Telemarketing"
-
-    operation_id: Optional[int] = None
-
     interview_date: date
     interview_time: time
     recruiter_name: str
