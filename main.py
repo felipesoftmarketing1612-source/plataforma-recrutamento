@@ -135,7 +135,7 @@ class Candidate(Base):
     )
 
 
-STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos"}
+STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu"}
 
 
 
