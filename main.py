@@ -444,6 +444,21 @@ def recruiters(
     ]
 
 
+@api.get("/operations")
+def operations(
+    _: Recruiter = Depends(current_user),
+    session: Session = Depends(db),
+):
+    rows = session.scalars(
+        select(Operation).order_by(Operation.name)
+    ).all()
+
+    return [
+        {"id": operation.id, "name": operation.name}
+        for operation in rows
+    ]
+
+
 # ------------------------------------------------------------
 # CANDIDATOS
 # ------------------------------------------------------------
