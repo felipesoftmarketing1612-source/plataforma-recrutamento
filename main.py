@@ -69,7 +69,7 @@ class CandidateOperation(Base):
     candidate: Mapped[Candidate] = relationship(back_populates="operation_assignments")
 
 
-STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos"}
+STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Declinou", "Não compareceu", "Banco de Talentos"}
 TALENT_BANK_STATUSES = {"Banco de Talentos", "Reprovado", "Desistiu", "Não compareceu"}
 
 
