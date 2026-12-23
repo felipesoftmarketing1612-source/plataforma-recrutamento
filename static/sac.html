@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAC e Suporte | Plataforma de Recrutamento</title>
+<style>
+:root{--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4;--primary:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{min-height:100vh;background:var(--background);color:var(--text)}
+.sac-header{position:relative;background:#fff;border-bottom:1px solid var(--border);padding:24px 80px}
+.sac-header .theme-toggle{position:absolute;right:28px;top:24px}
+.sac-heading,.sac-container{max-width:1100px;margin:0 auto}
+.back-link{display:inline-block;margin-bottom:16px;color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold}
+.sac-heading h1{font-size:25px;margin-bottom:7px}
+.sac-heading p{color:var(--muted);font-size:14px}
+.sac-container{padding:30px}
+.sac-panel{padding:28px;background:#fff;border:1px solid var(--border);border-radius:12px}
+.sac-panel h2{font-size:20px;margin-bottom:8px}
+.sac-intro{color:var(--muted);line-height:1.6;margin-bottom:22px}
+.sac-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sac-option{display:flex;flex-direction:column;align-items:flex-start;min-height:235px;padding:20px;border:1px solid var(--border);border-radius:10px;background:#fbfdff}
+.sac-option h3{font-size:17px;margin-bottom:9px}
+.sac-option p{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:20px}
+.sac-action{display:inline-block;margin-top:auto;padding:11px 15px;border-radius:7px;background:#2563eb;color:#fff;text-decoration:none;font-size:14px;font-weight:bold}
+.sac-action:hover{background:#1d4ed8}
+.sac-contact{margin-top:24px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;line-height:1.7}
+.sac-contact a{color:#2563eb;font-weight:bold}
+@media(max-width:760px){
+  .sac-header{padding:20px 70px 20px 20px}
+  .sac-header .theme-toggle{right:16px;top:18px}
+  .sac-container{padding:18px}
+  .sac-panel{padding:20px}
+  .sac-options{grid-template-columns:1fr}
+  .sac-option{min-height:0}
+}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
+</head>
+<body>
+<header class="sac-header">
+    <div class="sac-heading">
+        <a class="back-link" href="index.html">← Voltar ao painel</a>
+        <h1>SAC e Suporte Técnico</h1>
+        <p>Estamos aqui para ajudar com dúvidas e problemas no sistema.</p>
+    </div>
+</header>
+<main class="sac-container">
+    <section class="sac-panel card">
+        <h2>Como podemos ajudar?</h2>
+        <p class="sac-intro">Escolha o assunto. O botão abrirá uma nova mensagem no seu aplicativo de e-mail, endereçada ao SAC. Confira e envie a mensagem por lá.</p>
+        <div class="sac-options">
+            <article class="sac-option card">
+                <h3>Tenho uma dúvida</h3>
+                <p>Use esta opção para perguntar como funciona uma área ou recurso da plataforma.</p>
+                <a class="sac-action" href="mailto:felipesoftmarketing1612@gmail.com?subject=D%C3%BAvida%20sobre%20o%20sistema&amp;body=Ol%C3%A1%2C%20equipe%20do%20SAC.%0D%0A%0D%0AMinha%20d%C3%BAvida%20%C3%A9%3A%0D%0A">Enviar uma dúvida</a>
+            </article>
+            <article class="sac-option card">
+                <h3>Encontrei um erro</h3>
+                <p>Conte o que aconteceu e, se possível, informe em qual página e quais passos causaram o erro.</p>
+                <a class="sac-action" href="mailto:felipesoftmarketing1612@gmail.com?subject=Erro%20no%20sistema&amp;body=Ol%C3%A1%2C%20equipe%20do%20SAC.%0D%0A%0D%0AEncontrei%20um%20erro%20no%20sistema.%0D%0AP%C3%A1gina%20ou%20%C3%A1rea%3A%0D%0AO%20que%20aconteceu%3A%0D%0A">Relatar um erro</a>
+            </article>
+            <article class="sac-option card">
+                <h3>Preciso de suporte técnico</h3>
+                <p>Entre em contato com o suporte quando precisar de ajuda técnica para acessar ou usar o sistema.</p>
+                <a class="sac-action" href="mailto:felipesoftmarketing1612@gmail.com?subject=Suporte%20t%C3%A9cnico&amp;body=Ol%C3%A1%2C%20equipe%20do%20SAC.%0D%0A%0D%0APreciso%20de%20suporte%20t%C3%A9cnico.%0D%0ADescri%C3%A7%C3%A3o%3A%0D%0A">Contatar suporte técnico</a>
+            </article>
+        </div>
+        <p class="sac-contact">E-mail do SAC: <a href="mailto:felipesoftmarketing1612@gmail.com">felipesoftmarketing1612@gmail.com</a></p>
+    </section>
+</main>
+</body>
+</html>
