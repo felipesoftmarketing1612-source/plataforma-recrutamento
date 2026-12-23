@@ -116,6 +116,11 @@ html[data-theme="dark"] .tabela-relatorio table{
 html[data-theme="dark"] .relatorio-card span{
   color:#a3b2c7!important;
 }
+html[data-theme="dark"] .manual-note{
+  background-color:#172d4a!important;
+  border-left-color:#60a5fa;
+  color:#dbeafe!important;
+}
 html[data-theme="dark"] .agenda-nav button,
 html[data-theme="dark"] .agenda-mode button,
 html[data-theme="dark"] .agenda-acoes button{

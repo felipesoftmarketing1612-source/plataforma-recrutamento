@@ -15,12 +15,20 @@ body{min-height:100vh;background:var(--background);color:var(--text)}
 .manual-heading h1{font-size:26px;margin-bottom:8px}
 .manual-heading p{color:var(--muted);font-size:14px}
 .manual-container{padding:30px}
-.manual-content{min-height:calc(100vh - 200px);padding:24px}
+.manual-content{min-height:calc(100vh - 200px);padding:28px;background:#fff;border:1px solid var(--border);border-radius:10px;line-height:1.65}
+.manual-content h2{font-size:20px;margin:26px 0 10px}
+.manual-content h3{font-size:16px;margin:18px 0 8px}
+.manual-content p{margin:8px 0}
+.manual-content ul,.manual-content ol{padding-left:24px;margin:8px 0 16px}
+.manual-content li{margin:5px 0}
+.manual-section{padding-bottom:18px;border-bottom:1px solid var(--border)}
+.manual-note{margin:16px 0;padding:14px 16px;border-left:4px solid #2563eb;border-radius:6px;background:#eff6ff}
 @media(max-width:600px){
   .manual-header{padding:24px 70px 24px 20px}
   .manual-header .theme-toggle{right:16px;top:18px}
   .manual-heading h1{font-size:22px}
   .manual-container{padding:18px}
+  .manual-content{padding:20px}
 }
 </style>
 <link rel="stylesheet" href="theme.css">
@@ -31,12 +39,102 @@ body{min-height:100vh;background:var(--background);color:var(--text)}
     <div class="manual-heading">
         <a class="back-link" href="index.html">← Voltar ao painel</a>
         <h1>Manual do sistema</h1>
-        <p>Espaço para as instruções de uso da plataforma.</p>
+        <p>Um guia simples para entender cada parte e usar a plataforma com segurança.</p>
     </div>
 </header>
 <main class="manual-container">
     <article id="conteudoManual" class="manual-content card">
-        <!-- Escreva aqui o conteúdo do manual. -->
+        <p>Bem-vindo! Pense neste sistema como uma agenda com fichas: cada candidato tem um cadastro, uma etapa do processo e, quando necessário, uma entrevista marcada. Este manual mostra onde encontrar cada coisa e como fazer as tarefas mais comuns.</p>
+
+        <section class="manual-section">
+            <h2>1. Entrar e conhecer o menu</h2>
+            <ol>
+                <li>Entre com o e-mail e a senha da sua conta.</li>
+                <li>Se ainda não tem conta, escolha <strong>Cadastrar recrutador</strong>. O cadastro precisa ser aprovado antes de você acessar o sistema.</li>
+                <li>Use o menu da esquerda para trocar de área. Se não couber tudo na tela, role o menu para baixo.</li>
+                <li>Para sair com segurança, escolha <strong>Sair do sistema</strong>.</li>
+            </ol>
+            <p>O botão com a lua ou o sol muda entre o tema claro e o escuro. Essa mudança só altera as cores da tela.</p>
+        </section>
+
+        <section class="manual-section">
+            <h2>2. Visão geral: um resumo do trabalho</h2>
+            <p>A página <strong>Visão geral</strong> funciona como um painel de resumo. Os números mostram quantos candidatos existem, quantas entrevistas estão agendadas e quantas pessoas foram aprovadas ou reprovadas. Também há contagens por dia, semana e mês.</p>
+            <p>Os gráficos ajudam a enxergar os resultados e a movimentação dos últimos meses. Eles são um resumo: para encontrar uma pessoa específica, use a lista de candidatos.</p>
+            <p>Para começar um cadastro, clique em <strong>+ Nova entrevista</strong>.</p>
+        </section>
+
+        <section class="manual-section">
+            <h2>3. Cadastrar uma entrevista</h2>
+            <ol>
+                <li>Clique em <strong>+ Nova entrevista</strong>.</li>
+                <li>Preencha o nome e o CPF do candidato, a data e o horário da entrevista e escolha o recrutador. Esses campos são importantes para salvar o cadastro.</li>
+                <li>Se tiver as informações, complete também telefone, e-mail, endereço, nascimento e observações.</li>
+                <li>Escolha o status atual. Selecione uma ou mais operações se já souber onde o candidato poderá trabalhar.</li>
+                <li>Clique em <strong>Salvar candidato</strong>.</li>
+            </ol>
+            <p>A vaga do formulário está definida como <strong>Operador de Telemarketing</strong>. O CPF não pode estar cadastrado em outra ficha. Se aparecer um aviso, confira se digitou os dados corretamente ou se a pessoa já existe na lista.</p>
+            <div class="manual-note"><strong>Dica:</strong> revise a data, o horário e o recrutador antes de salvar. Assim, a entrevista aparece na agenda certa.</div>
+        </section>
+
+        <section class="manual-section">
+            <h2>4. Encontrar, editar ou excluir um candidato</h2>
+            <p>Na área <strong>Candidatos</strong>, use a caixa de pesquisa para procurar pelo nome e o filtro para mostrar apenas um status.</p>
+            <ul>
+                <li><strong>Editar:</strong> abre a ficha para corrigir informações ou mudar o status. Salve para guardar as alterações.</li>
+                <li><strong>Enviar ao banco:</strong> muda o status para Banco de Talentos e tira a entrevista da agenda de agendados.</li>
+                <li><strong>Excluir:</strong> remove o cadastro do sistema. Faça isso somente quando tiver certeza.</li>
+            </ul>
+            <p>O status é como uma etiqueta que mostra em que etapa a pessoa está:</p>
+            <ul>
+                <li><strong>Agendado:</strong> há uma entrevista marcada.</li>
+                <li><strong>Aprovado:</strong> a pessoa foi aprovada nesta etapa.</li>
+                <li><strong>Reprovado:</strong> a pessoa não avançou nesta etapa.</li>
+                <li><strong>Desistiu:</strong> a pessoa decidiu não continuar.</li>
+                <li><strong>Declinou:</strong> a pessoa recusou a oportunidade ou decidiu não seguir.</li>
+                <li><strong>Não compareceu:</strong> a pessoa não foi à entrevista.</li>
+                <li><strong>Banco de Talentos:</strong> a ficha foi guardada para consulta em outras oportunidades.</li>
+            </ul>
+        </section>
+
+        <section class="manual-section">
+            <h2>5. Usar a agenda</h2>
+            <p>A agenda mostra somente candidatos com status <strong>Agendado</strong>. Ela pode mostrar um dia ou uma semana.</p>
+            <ul>
+                <li>Use as setas para ir para o período anterior ou seguinte, ou clique em <strong>Hoje</strong> para voltar à data atual.</li>
+                <li>Também é possível escolher uma data no calendário.</li>
+                <li>Os cartões mostram o horário, o nome, a vaga e o recrutador.</li>
+                <li>Quando você está conectado, a agenda fica filtrada para o seu usuário.</li>
+            </ul>
+            <p>Se a agenda estiver vazia, confira se a data escolhida está certa e se o candidato está com status Agendado.</p>
+        </section>
+
+        <section class="manual-section">
+            <h2>6. Consultar relatórios</h2>
+            <p>Na área <strong>Relatórios</strong>, escolha, se quiser, uma data inicial, uma data final, um recrutador e um status. Depois clique em <strong>Gerar relatório</strong>.</p>
+            <p>O resumo e a tabela mostram os candidatos que combinam com os filtros escolhidos. Para guardar ou imprimir uma cópia, clique em <strong>Baixar PDF</strong>. Se não encontrar alguém, confira os filtros de data e status.</p>
+        </section>
+
+        <section class="manual-section">
+            <h2>7. Banco de Talentos</h2>
+            <p>O Banco de Talentos é como uma pasta para encontrar candidatos em outras oportunidades. Use a pesquisa, o motivo ou a vaga para localizar uma ficha. Ao selecionar a pessoa, você pode consultar os dados, escrever observações, salvar operações ou devolver o candidato ao processo como <strong>Agendado</strong>.</p>
+            <p>Ao adicionar uma operação a um candidato que está em um dos status guardados no banco, o sistema pode alterar o status para <strong>Aprovado</strong> e a ficha deixa de aparecer nessa lista. Confira a mensagem exibida depois de salvar.</p>
+        </section>
+
+        <section class="manual-section">
+            <h2>8. Outras ferramentas</h2>
+            <ul>
+                <li><strong>Informações dos Candidatos:</strong> abre uma página para pesquisar e consultar as fichas. Nela, é possível atualizar o CPF e as operações; use os botões de salvar para enviar as mudanças.</li>
+                <li><strong>Operações:</strong> mostra os candidatos relacionados a cada operação. Use a busca para encontrar uma operação ou uma pessoa.</li>
+                <li><strong>Ficha de Validação:</strong> é um formulário detalhado para entrevista. Preencha os campos necessários e use <strong>Baixar PDF preenchido</strong> para obter uma cópia. <strong>Limpar formulário</strong> apaga o que foi preenchido na tela.</li>
+                <li><strong>Manual do sistema:</strong> é esta página. Você pode voltar ao painel pelo link no alto da tela.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>9. Cuide das informações</h2>
+            <p>O sistema guarda dados pessoais, como CPF e telefone. Consulte apenas o que for necessário para o trabalho, confira as informações antes de salvar e não compartilhe sua senha. Se perceber um dado errado, corrija a ficha ou peça ajuda ao administrador.</p>
+        </section>
     </article>
 </main>
 </body>
