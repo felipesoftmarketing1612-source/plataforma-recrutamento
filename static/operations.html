@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operações | Plataforma de Recrutamento</title>
+<link rel="icon" href="/favicon.ico?v=2">
+<style>
+:root{--primary:#2563eb;--dark:#172554;--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--background);color:var(--text)}
+header{background:#fff;padding:22px 35px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+h1{color:var(--dark);font-size:24px;margin-bottom:6px}header p{color:var(--muted);font-size:13px}
+a{color:var(--primary);font-size:14px;font-weight:bold;text-decoration:none}
+main{max-width:1250px;margin:auto;padding:28px 30px}
+.toolbar{display:flex;gap:12px;margin-bottom:16px}
+input{flex:1;min-width:0;padding:12px;border:1px solid var(--border);border-radius:7px;font-size:14px}
+button{padding:11px 15px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer}
+#resumo{margin:0 0 16px;color:var(--muted);font-size:13px}
+.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.operacao{background:#fff;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.operacao summary{padding:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.operacao summary::-webkit-details-marker{display:none}
+.operacao summary strong{color:var(--dark);font-size:14px}
+.total{flex:none;padding:5px 9px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:bold}
+.candidatos{border-top:1px solid var(--border);padding:4px 16px 12px}
+.candidato{padding:12px 0;border-bottom:1px solid var(--border)}
+.candidato:last-child{border-bottom:0}
+.candidato strong{display:block;color:var(--dark);font-size:13px;margin-bottom:5px}
+.candidato p{color:var(--muted);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.status{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:20px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:bold}
+.status.aprovado{background:#dcfce7;color:#15803d}
+.vazio{padding:16px 0;color:var(--muted);font-size:13px}
+@media(max-width:750px){header{padding:20px}.lista{grid-template-columns:1fr}main{padding:20px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Operações</h1><p>Consulte os candidatos vinculados a cada operação.</p></div>
+  <a href="index.html">← Voltar ao painel</a>
+</header>
+<main>
+  <div class="toolbar">
+    <input id="pesquisa" type="search" placeholder="Pesquisar operação, candidato, CPF ou vaga..." aria-label="Pesquisar operações e candidatos">
+    <button id="atualizar" type="button">Atualizar</button>
+  </div>
+  <p id="resumo">Carregando operações...</p>
+  <section class="lista" id="lista" aria-live="polite"></section>
+</main>
+<script>
+const token=sessionStorage.getItem("accessToken");
+if(!token)location.replace("login.html");
+const $=id=>document.getElementById(id);
+let operacoes=[],candidatos=[];
+
+async function api(path){
+  const response=await fetch("/api"+path,{headers:{Authorization:"Bearer "+token}});
+  const result=response.status===204?null:await response.json();
+  if(response.status===401){
+    sessionStorage.removeItem("accessToken");
+    location.replace("login.html");
+    throw new Error("Sua sessão expirou.");
+  }
+  if(!response.ok)throw new Error(typeof result.detail==="string"?result.detail:"Não foi possível carregar os dados.");
+  return result;
+}
+
+function dataFormatada(value){
+  if(!value)return "Data não informada";
+  const parts=value.split("-");
+  return parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:value;
+}
+
+function criarCandidato(candidate){
+  const item=document.createElement("article");
+  item.className="candidato";
+  const name=document.createElement("strong");
+  name.textContent=candidate.name||"Sem nome";
+  const info=document.createElement("p");
+  info.textContent=`CPF: ${candidate.cpf||"Não informado"} · Vaga: ${candidate.job_vacancy||"Não informada"} · Entrevista: ${dataFormatada(candidate.interview_date)}`;
+  const status=document.createElement("span");
+  status.className="status"+(candidate.status==="Aprovado"?" aprovado":"");
+  status.textContent=candidate.status||"Sem status";
+  item.append(name,info,status);
+  return item;
+}
+
+function renderizar(){
+  const termo=$("pesquisa").value.trim().toLocaleLowerCase("pt-BR");
+  const container=$("lista");
+  container.replaceChildren();
+  let totalVinculos=0;
+  let operacoesVisiveis=0;
+
+  operacoes.forEach(operation=>{
+    const vinculados=candidatos.filter(candidate=>(candidate.operations||[]).includes(operation));
+    totalVinculos+=vinculados.length;
+    const correspondentes=vinculados.filter(candidate=>
+      [candidate.name,candidate.cpf,candidate.job_vacancy,candidate.email,candidate.phone]
+        .some(value=>String(value||"").toLocaleLowerCase("pt-BR").includes(termo))
+    );
+    if(termo&&!operation.toLocaleLowerCase("pt-BR").includes(termo)&&!correspondentes.length)return;
+
+    operacoesVisiveis++;
+    const card=document.createElement("details");
+    card.className="operacao";
+    const summary=document.createElement("summary");
+    const name=document.createElement("strong");
+    name.textContent=operation;
+    const count=document.createElement("span");
+    count.className="total";
+    count.textContent=`${vinculados.length} candidato(s)`;
+    summary.append(name,count);
+    const list=document.createElement("div");
+    list.className="candidatos";
+    const mostrarTodos=!termo||operation.toLocaleLowerCase("pt-BR").includes(termo);
+    const resultado=mostrarTodos?vinculados:correspondentes;
+    if(!resultado.length){
+      const empty=document.createElement("p");
+      empty.className="vazio";
+      empty.textContent="Nenhum candidato vinculado a esta operação.";
+      list.appendChild(empty);
+    }else{
+      resultado.forEach(candidate=>list.appendChild(criarCandidato(candidate)));
+    }
+    card.append(summary,list);
+    container.appendChild(card);
+  });
+
+  $("resumo").textContent=`${operacoes.length} operações · ${totalVinculos} vínculo(s) com candidatos${termo?` · ${operacoesVisiveis} operação(ões) encontrada(s)`:""}.`;
+  if(!operacoesVisiveis){
+    const empty=document.createElement("p");
+    empty.className="vazio";
+    empty.textContent="Nenhuma operação encontrada.";
+    container.appendChild(empty);
+  }
+}
+
+async function carregar(){
+  $("resumo").textContent="Carregando operações...";
+  try{
+    const [availableOperations,allCandidates]=await Promise.all([api("/operations"),api("/candidates")]);
+    operacoes=availableOperations;
+    candidatos=allCandidates;
+    renderizar();
+  }catch(error){
+    $("resumo").textContent=error.message;
+  }
+}
+
+$("pesquisa").addEventListener("input",renderizar);
+$("atualizar").addEventListener("click",carregar);
+carregar();
+</script>
+</body>
+</html>

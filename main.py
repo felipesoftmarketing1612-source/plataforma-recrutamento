@@ -70,6 +70,7 @@ class CandidateOperation(Base):
 
 
 STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos"}
+TALENT_BANK_STATUSES = {"Banco de Talentos", "Reprovado", "Desistiu", "Não compareceu"}
 
 
 class CandidateIn(BaseModel):
@@ -250,7 +251,10 @@ def create_candidate(c: CandidateIn, _: Recruiter = Depends(current_user), s: Se
     check_status(c.status)
     if s.scalar(select(Candidate).where(Candidate.cpf == c.cpf)):
         raise HTTPException(409, "CPF já cadastrado.")
-    o = Candidate(**c.model_dump(exclude={"operations"}))
+    data = c.model_dump(exclude={"operations"})
+    if c.operations and c.status in TALENT_BANK_STATUSES:
+        data["status"] = "Aprovado"
+    o = Candidate(**data)
     o.operation_assignments = [
         CandidateOperation(operation=operation) for operation in c.operations or []
     ]
@@ -269,6 +273,7 @@ def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_us
     dup = s.scalar(select(Candidate).where(Candidate.cpf == c.cpf, Candidate.id != cid))
     if dup:
         raise HTTPException(409, "CPF já cadastrado.")
+    assigned_operations = {assignment.operation for assignment in o.operation_assignments}
     for k, v in c.model_dump(exclude={"operations"}).items():
         setattr(o, k, v)
     if c.operations is not None:
@@ -283,6 +288,8 @@ def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_us
             CandidateOperation(operation=operation)
             for operation in desired_operations - existing_operations
         )
+        if desired_operations - assigned_operations and o.status in TALENT_BANK_STATUSES:
+            o.status = "Aprovado"
     s.commit()
     s.refresh(o)
     return o

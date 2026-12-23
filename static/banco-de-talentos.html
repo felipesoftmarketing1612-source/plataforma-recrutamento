@@ -127,7 +127,16 @@ function ficha(){
   const r=document.createElement("span");r.id="saveStatus";r.style.fontSize="12px";
   const salvar=async(extra,ok)=>{
     const {id,...body}=c;Object.assign(body,{notes:t.value.trim()||null},extra);
-    try{await api("/candidates/"+id,{method:"PATCH",body:JSON.stringify(body)});await carregar();if(extra.status&&!BANCO.includes(extra.status))return;const feedback=$("saveStatus");feedback.style.color="#15803d";feedback.textContent=ok}
+    try{
+      const atualizado=await api("/candidates/"+id,{method:"PATCH",body:JSON.stringify(body)});
+      await carregar();
+      if(extra.status&&!BANCO.includes(extra.status))return;
+      const feedback=$("saveStatus");
+      if(feedback){feedback.style.color="#15803d";feedback.textContent=ok}
+      else if(extra.operations&&atualizado.status==="Aprovado"){
+        $("msg").textContent=atualizado.name+" foi aprovado e saiu do Banco de Talentos após receber uma operação.";
+      }
+    }
     catch(e){r.style.color="#dc2626";r.textContent=e.message}
   };
   sv.onclick=()=>salvar({},"Salvo.");
