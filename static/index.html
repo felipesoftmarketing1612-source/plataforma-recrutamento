@@ -12,7 +12,7 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
 body { background:var(--background); color:var(--text); }
 .layout { display:flex; min-height:100vh; }
-.sidebar { width:245px; background:#fff; border-right:1px solid var(--border); padding:25px 17px; display:flex; flex-direction:column; position:fixed; height:100vh; }
+.sidebar { width:245px; background:#fff; border-right:1px solid var(--border); padding:25px 17px; display:flex; flex-direction:column; position:fixed; height:100vh; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; }
 .logo { font-size:23px; font-weight:bold; color:var(--primary); padding:5px 12px 35px; }
 .logo span { color:var(--dark); }
 .menu-label { color:#94a3b8; font-size:11px; font-weight:bold; letter-spacing:1px; padding:0 12px; margin-bottom:12px; }
