@@ -6,9 +6,11 @@ import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, Date, String, Text, Time, create_engine, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import Boolean, Date, ForeignKey, String, Text, Time, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+
+from operations import OPERATIONS
 
 url = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/recrutamento")
 url = url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
@@ -48,6 +50,23 @@ class Candidate(Base):
     interview_time: Mapped[time] = mapped_column(Time)
     recruiter_name: Mapped[str] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(30), default="Agendado")
+    operation_assignments: Mapped[list["CandidateOperation"]] = relationship(
+        back_populates="candidate", cascade="all, delete-orphan"
+    )
+
+    @property
+    def operations(self) -> list[str]:
+        assigned = {assignment.operation for assignment in self.operation_assignments}
+        return [operation for operation in OPERATIONS if operation in assigned]
+
+
+class CandidateOperation(Base):
+    __tablename__ = "candidate_operations"
+    candidate_id: Mapped[int] = mapped_column(
+        ForeignKey("candidates.id", ondelete="CASCADE"), primary_key=True
+    )
+    operation: Mapped[str] = mapped_column(String(120), primary_key=True)
+    candidate: Mapped[Candidate] = relationship(back_populates="operation_assignments")
 
 
 STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Não compareceu", "Banco de Talentos"}
@@ -66,10 +85,21 @@ class CandidateIn(BaseModel):
     interview_time: time
     recruiter_name: str
     status: str = "Agendado"
+    operations: Optional[list[str]] = None
+
+    @field_validator("operations")
+    @classmethod
+    def validate_operations(cls, value: Optional[list[str]]) -> Optional[list[str]]:
+        if value is not None and any(operation not in OPERATIONS for operation in value):
+            raise ValueError("Operação inválida.")
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("Não é permitido repetir uma operação.")
+        return value
 
 
 class CandidateOut(CandidateIn):
     id: int
+    operations: list[str] = Field(default_factory=list)
     model_config = {"from_attributes": True}
 
 
@@ -200,6 +230,11 @@ def recruiters(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
     return [{"id": r.id, "name": r.name} for r in rows]
 
 
+@api.get("/operations")
+def list_operations(_: Recruiter = Depends(current_user)):
+    return OPERATIONS
+
+
 def check_status(status: str):
     if status not in STATUSES:
         raise HTTPException(422, "Status inválido.")
@@ -215,7 +250,10 @@ def create_candidate(c: CandidateIn, _: Recruiter = Depends(current_user), s: Se
     check_status(c.status)
     if s.scalar(select(Candidate).where(Candidate.cpf == c.cpf)):
         raise HTTPException(409, "CPF já cadastrado.")
-    o = Candidate(**c.model_dump())
+    o = Candidate(**c.model_dump(exclude={"operations"}))
+    o.operation_assignments = [
+        CandidateOperation(operation=operation) for operation in c.operations or []
+    ]
     s.add(o)
     s.commit()
     s.refresh(o)
@@ -231,8 +269,20 @@ def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_us
     dup = s.scalar(select(Candidate).where(Candidate.cpf == c.cpf, Candidate.id != cid))
     if dup:
         raise HTTPException(409, "CPF já cadastrado.")
-    for k, v in c.model_dump().items():
+    for k, v in c.model_dump(exclude={"operations"}).items():
         setattr(o, k, v)
+    if c.operations is not None:
+        desired_operations = set(c.operations)
+        o.operation_assignments = [
+            assignment
+            for assignment in o.operation_assignments
+            if assignment.operation in desired_operations
+        ]
+        existing_operations = {assignment.operation for assignment in o.operation_assignments}
+        o.operation_assignments.extend(
+            CandidateOperation(operation=operation)
+            for operation in desired_operations - existing_operations
+        )
     s.commit()
     s.refresh(o)
     return o

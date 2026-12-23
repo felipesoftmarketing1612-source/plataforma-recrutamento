@@ -594,6 +594,10 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
             <label>Observações</label>
             <input id="observacoes" type="text" placeholder="Informações adicionais sobre o candidato">
 
+            <label>Operações (opcional)</label>
+            <select id="operacoes" multiple size="5" aria-label="Operações do candidato"></select>
+            <small style="display:block;color:var(--muted);margin:0 0 12px">Selecione uma ou mais operações. Deixe vazio se ainda não houver uma operação definida.</small>
+
             <label>Data da entrevista</label>
             <input id="data" type="date" required>
 
@@ -654,18 +658,21 @@ const fromApi = c => ({
     id: c.id, nome: c.name, email: c.email || "", telefone: c.phone || "",
     cpf: c.cpf, endereco: c.address || "", nascimento: c.birth_date || "",
     observacoes: c.notes || "", vaga: c.job_vacancy, data: c.interview_date,
-    horario: c.interview_time, recrutador: c.recruiter_name, status: c.status
+    horario: c.interview_time, recrutador: c.recruiter_name, status: c.status,
+    operacoes: c.operations || []
 });
 
 const toApi = c => ({
     name: c.nome, email: c.email || null, phone: c.telefone || null, cpf: c.cpf,
     address: c.endereco || null, birth_date: c.nascimento || null,
     notes: c.observacoes || null, job_vacancy: c.vaga, interview_date: c.data,
-    interview_time: c.horario, recruiter_name: c.recrutador, status: c.status
+    interview_time: c.horario, recruiter_name: c.recrutador, status: c.status,
+    operations: c.operacoes || []
 });
 
 let candidatos = [];
 let recrutadores = [];
+let operacoesDisponiveis = [];
 
 function abrirInformacoes() {
     window.open("informacoes-candidatos.html", "_blank");
@@ -1106,6 +1113,9 @@ function editarCandidato(c) {
     document.getElementById("horario").value = (c.horario || "").slice(0, 5);
     document.getElementById("recrutador").value = c.recrutador;
     document.getElementById("status").value = c.status;
+    Array.from(document.getElementById("operacoes").options).forEach(option => {
+        option.selected = (c.operacoes || []).includes(option.value);
+    });
     abrirModal();
 }
 
@@ -1151,6 +1161,18 @@ async function carregarRecrutadores() {
         preencherFiltroRecrutador();
         preencherSelectRecrutadores();
         if (funcionario.role === "admin") await carregarAprovacoes();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function carregarOperacoes() {
+    try {
+        operacoesDisponiveis = await apiFetch("/operations");
+        const select = document.getElementById("operacoes");
+        select.replaceChildren();
+        operacoesDisponiveis.forEach(operation => select.add(new Option(operation, operation)));
+        enviarDados();
     } catch (error) {
         alert(error.message);
     }
@@ -1203,7 +1225,7 @@ async function carregarAprovacoes() {
 
 const canalCandidatos = new BroadcastChannel("softmarketing-candidatos");
 function enviarDados() {
-    canalCandidatos.postMessage({tipo: "dados", candidatos});
+    canalCandidatos.postMessage({tipo: "dados", candidatos, operacoesDisponiveis});
 }
 function publicarParaOutrasAbas() {
     canalCandidatos.postMessage({tipo: "atualizar"});
@@ -1229,6 +1251,24 @@ canalCandidatos.onmessage = async event => {
             alert("Não foi possível salvar o CPF: " + error.message);
             await carregarCandidatos();
             publicarParaOutrasAbas();
+        }
+    } else if (msg?.tipo === "atualizarOperacoes") {
+        const c = candidatos.find(x => String(x.id) === String(msg.id));
+        if (!c) return;
+        try {
+            await apiFetch(`/candidates/${encodeURIComponent(c.id)}`, {
+                method: "PATCH",
+                body: JSON.stringify(toApi({...c, operacoes: msg.operacoes}))
+            });
+            await carregarCandidatos();
+            publicarParaOutrasAbas();
+            canalCandidatos.postMessage({tipo: "resultadoOperacoes", id: c.id, sucesso: true});
+        } catch (error) {
+            await carregarCandidatos();
+            publicarParaOutrasAbas();
+            canalCandidatos.postMessage({
+                tipo: "resultadoOperacoes", id: c.id, sucesso: false, mensagem: error.message
+            });
         }
     }
 };
@@ -1292,6 +1332,7 @@ document.getElementById("form").addEventListener("submit", async e => {
         endereco: document.getElementById("endereco").value.trim(),
         nascimento: document.getElementById("nascimento").value,
         observacoes: document.getElementById("observacoes").value.trim(),
+        operacoes: Array.from(document.getElementById("operacoes").selectedOptions, option => option.value),
         vaga: "Operador de Telemarketing",
         data: document.getElementById("data").value,
         horario: document.getElementById("horario").value,
@@ -1346,6 +1387,7 @@ if (accessToken && funcionario) {
     document.getElementById("relatorioRecrutador").value = "";
     carregarRecrutadores();
     carregarCandidatos();
+    carregarOperacoes();
 }
 
 </script>
