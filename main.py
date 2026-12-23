@@ -6,8 +6,8 @@ import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import Boolean, Date, ForeignKey, String, Text, Time, create_engine, select
+from pydantic import BaseModel, Field, field_validator, model_validator
+from sqlalchemy import Boolean, Date, ForeignKey, String, Text, Time, UniqueConstraint, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from operations import OPERATIONS
@@ -53,6 +53,9 @@ class Candidate(Base):
     operation_assignments: Mapped[list["CandidateOperation"]] = relationship(
         back_populates="candidate", cascade="all, delete-orphan"
     )
+    followups: Mapped[list["CandidateFollowUp"]] = relationship(
+        back_populates="candidate", cascade="all, delete-orphan"
+    )
 
     @property
     def operations(self) -> list[str]:
@@ -69,8 +72,29 @@ class CandidateOperation(Base):
     candidate: Mapped[Candidate] = relationship(back_populates="operation_assignments")
 
 
+class CandidateFollowUp(Base):
+    __tablename__ = "candidate_followups"
+    __table_args__ = (
+        UniqueConstraint("candidate_id", "operation", name="uq_followup_candidate_operation"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(
+        ForeignKey("candidates.id", ondelete="CASCADE"), index=True
+    )
+    operation: Mapped[str] = mapped_column(String(120))
+    admission_date: Mapped[Optional[date]] = mapped_column(Date)
+    integration_date: Mapped[Optional[date]] = mapped_column(Date)
+    training_start_date: Mapped[Optional[date]] = mapped_column(Date)
+    training_end_date: Mapped[Optional[date]] = mapped_column(Date)
+    withdrawal_stage: Mapped[Optional[str]] = mapped_column(String(30))
+    withdrawal_date: Mapped[Optional[date]] = mapped_column(Date)
+    candidate: Mapped[Candidate] = relationship(back_populates="followups")
+
+
 STATUSES = {"Agendado", "Aprovado", "Reprovado", "Desistiu", "Declinou", "Não compareceu", "Banco de Talentos"}
 TALENT_BANK_STATUSES = {"Banco de Talentos", "Reprovado", "Desistiu", "Não compareceu"}
+WITHDRAWAL_STAGES = {"Admissão", "Integração", "Treinamento"}
 
 
 class CandidateIn(BaseModel):
@@ -102,6 +126,46 @@ class CandidateOut(CandidateIn):
     id: int
     operations: list[str] = Field(default_factory=list)
     model_config = {"from_attributes": True}
+
+
+class CandidateFollowUpUpdate(BaseModel):
+    admission_date: Optional[date] = None
+    integration_date: Optional[date] = None
+    training_start_date: Optional[date] = None
+    training_end_date: Optional[date] = None
+    withdrawal_stage: Optional[str] = None
+    withdrawal_date: Optional[date] = None
+
+    @model_validator(mode="after")
+    def validate_followup_dates(self) -> "CandidateFollowUpUpdate":
+        if self.withdrawal_stage not in WITHDRAWAL_STAGES and self.withdrawal_stage is not None:
+            raise ValueError("Etapa de desistência inválida.")
+        if (self.withdrawal_stage is None) != (self.withdrawal_date is None):
+            raise ValueError("Informe a etapa e a data da desistência, ou deixe os dois campos vazios.")
+        if (
+            self.training_start_date
+            and self.training_end_date
+            and self.training_start_date > self.training_end_date
+        ):
+            raise ValueError("O fim do treinamento não pode ser anterior ao início.")
+        return self
+
+
+class CandidateFollowUpOut(BaseModel):
+    id: int
+    candidate_id: int
+    candidate_name: str
+    cpf: str
+    job_vacancy: str
+    recruiter_name: str
+    candidate_status: str
+    operation: str
+    admission_date: Optional[date]
+    integration_date: Optional[date]
+    training_start_date: Optional[date]
+    training_end_date: Optional[date]
+    withdrawal_stage: Optional[str]
+    withdrawal_date: Optional[date]
 
 
 class RegisterIn(BaseModel):
@@ -241,9 +305,104 @@ def check_status(status: str):
         raise HTTPException(422, "Status inválido.")
 
 
+def ensure_candidate_followups(s: Session, candidate: Candidate) -> None:
+    if candidate.status != "Aprovado":
+        return
+    existing_operations = set(
+        s.scalars(
+            select(CandidateFollowUp.operation).where(
+                CandidateFollowUp.candidate_id == candidate.id
+            )
+        ).all()
+    )
+    s.add_all(
+        CandidateFollowUp(candidate_id=candidate.id, operation=assignment.operation)
+        for assignment in candidate.operation_assignments
+        if assignment.operation not in existing_operations
+    )
+
+
+def ensure_approved_candidate_followups(s: Session) -> None:
+    approved_assignments = set(
+        s.execute(
+            select(CandidateOperation.candidate_id, CandidateOperation.operation)
+            .join(Candidate, Candidate.id == CandidateOperation.candidate_id)
+            .where(Candidate.status == "Aprovado")
+        ).tuples().all()
+    )
+    existing_assignments = set(
+        s.execute(
+            select(CandidateFollowUp.candidate_id, CandidateFollowUp.operation)
+        ).tuples().all()
+    )
+    missing = approved_assignments - existing_assignments
+    if missing:
+        s.add_all(
+            CandidateFollowUp(candidate_id=candidate_id, operation=operation)
+            for candidate_id, operation in missing
+        )
+        s.commit()
+
+
+def candidate_followup_out(followup: CandidateFollowUp, candidate: Candidate) -> dict:
+    return {
+        "id": followup.id,
+        "candidate_id": candidate.id,
+        "candidate_name": candidate.name,
+        "cpf": candidate.cpf,
+        "job_vacancy": candidate.job_vacancy,
+        "recruiter_name": candidate.recruiter_name,
+        "candidate_status": candidate.status,
+        "operation": followup.operation,
+        "admission_date": followup.admission_date,
+        "integration_date": followup.integration_date,
+        "training_start_date": followup.training_start_date,
+        "training_end_date": followup.training_end_date,
+        "withdrawal_stage": followup.withdrawal_stage,
+        "withdrawal_date": followup.withdrawal_date,
+    }
+
+
 @api.get("/candidates", response_model=list[CandidateOut])
 def list_candidates(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
     return s.scalars(select(Candidate).order_by(Candidate.interview_date.desc(), Candidate.interview_time)).all()
+
+
+@api.get("/candidate-followups", response_model=list[CandidateFollowUpOut])
+def list_candidate_followups(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    ensure_approved_candidate_followups(s)
+    rows = s.execute(
+        select(CandidateFollowUp, Candidate)
+        .join(Candidate, Candidate.id == CandidateFollowUp.candidate_id)
+        .join(
+            CandidateOperation,
+            (CandidateOperation.candidate_id == CandidateFollowUp.candidate_id)
+            & (CandidateOperation.operation == CandidateFollowUp.operation),
+        )
+        .where(Candidate.status == "Aprovado")
+        .order_by(Candidate.name, CandidateFollowUp.operation)
+    ).all()
+    return [candidate_followup_out(followup, candidate) for followup, candidate in rows]
+
+
+@api.put("/candidate-followups/{followup_id}", response_model=CandidateFollowUpOut)
+def update_candidate_followup(
+    followup_id: int,
+    data: CandidateFollowUpUpdate,
+    _: Recruiter = Depends(current_user),
+    s: Session = Depends(db),
+):
+    followup = s.get(CandidateFollowUp, followup_id)
+    if not followup:
+        raise HTTPException(404, "Acompanhamento não encontrado.")
+    candidate = s.get(Candidate, followup.candidate_id)
+    if not candidate:
+        raise HTTPException(404, "Candidato não encontrado.")
+    for key, value in data.model_dump().items():
+        setattr(followup, key, value)
+    s.commit()
+    s.refresh(followup)
+    return candidate_followup_out(followup, candidate)
 
 
 @api.post("/candidates", response_model=CandidateOut, status_code=201)
@@ -259,6 +418,8 @@ def create_candidate(c: CandidateIn, _: Recruiter = Depends(current_user), s: Se
         CandidateOperation(operation=operation) for operation in c.operations or []
     ]
     s.add(o)
+    s.flush()
+    ensure_candidate_followups(s, o)
     s.commit()
     s.refresh(o)
     return o
@@ -290,6 +451,7 @@ def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_us
         )
         if desired_operations - assigned_operations and o.status in TALENT_BANK_STATUSES:
             o.status = "Aprovado"
+    ensure_candidate_followups(s, o)
     s.commit()
     s.refresh(o)
     return o

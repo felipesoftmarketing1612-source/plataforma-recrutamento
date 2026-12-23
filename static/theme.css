@@ -121,6 +121,21 @@ html[data-theme="dark"] .manual-note{
   border-left-color:#60a5fa;
   color:#dbeafe!important;
 }
+html[data-theme="dark"] .acompanhamento-card{
+  background-color:#111b2b!important;
+  border-color:#334155!important;
+  color:#e2e8f0!important;
+}
+html[data-theme="dark"] .acompanhamento-badge{
+  background-color:#17372e;
+  color:#6ee7b7;
+}
+html[data-theme="dark"] .acompanhamento-feedback.error{
+  color:#fca5a5;
+}
+html[data-theme="dark"] .acompanhamento-feedback.success{
+  color:#6ee7b7;
+}
 html[data-theme="dark"] .agenda-nav button,
 html[data-theme="dark"] .agenda-mode button,
 html[data-theme="dark"] .agenda-acoes button{
