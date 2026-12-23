@@ -379,7 +379,7 @@ def list_candidate_followups(_: Recruiter = Depends(current_user), s: Session = 
             (CandidateOperation.candidate_id == CandidateFollowUp.candidate_id)
             & (CandidateOperation.operation == CandidateFollowUp.operation),
         )
-        .where(Candidate.status == "Aprovado")
+        .where(Candidate.status.in_(("Aprovado", "Desistiu")))
         .order_by(Candidate.name, CandidateFollowUp.operation)
     ).all()
     return [candidate_followup_out(followup, candidate) for followup, candidate in rows]
@@ -398,8 +398,13 @@ def update_candidate_followup(
     candidate = s.get(Candidate, followup.candidate_id)
     if not candidate:
         raise HTTPException(404, "Candidato não encontrado.")
+    previous_withdrawal_stage = followup.withdrawal_stage
     for key, value in data.model_dump().items():
         setattr(followup, key, value)
+    if data.withdrawal_stage is not None:
+        candidate.status = "Desistiu"
+    elif previous_withdrawal_stage is not None and candidate.status == "Desistiu":
+        candidate.status = "Aprovado"
     s.commit()
     s.refresh(followup)
     return candidate_followup_out(followup, candidate)
