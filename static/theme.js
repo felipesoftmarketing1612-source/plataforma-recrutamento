@@ -7,7 +7,7 @@
 
     function updateButton(button) {
         const darkMode = theme === "dark";
-        button.textContent = darkMode ? "☀️" : "🌙";
+        button.textContent = darkMode ? "💡" : "🕶️";
         button.setAttribute("aria-label", darkMode ? "Ativar modo claro" : "Ativar modo escuro");
         button.title = darkMode ? "Ativar modo claro" : "Ativar modo escuro";
     }
