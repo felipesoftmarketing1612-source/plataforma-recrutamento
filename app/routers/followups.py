@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import db
 from app.dependencies import current_user
-from app.models import Candidate, CandidateFollowUp, CandidateOperation
+from app.models import Candidate, CandidateFollowUp, CandidateOperation, Recruiter
 from app.schemas import CandidateFollowUpOut, CandidateFollowUpUpdate
 from app.services import candidate_followup_out, ensure_approved_candidate_followups
 
