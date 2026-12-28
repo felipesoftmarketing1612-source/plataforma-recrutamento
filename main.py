@@ -5,7 +5,7 @@ from typing import Optional
 
 import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -492,6 +492,11 @@ def home_page():
 @app.get("/login", include_in_schema=False)
 def login_page():
     return FileResponse(STATIC_DIR / "login.html")
+
+
+@app.get("/login.html", include_in_schema=False)
+def legacy_login_page():
+    return RedirectResponse("/login", status_code=308)
 
 
 @app.get("/acompanhamento", include_in_schema=False)
