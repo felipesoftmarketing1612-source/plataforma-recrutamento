@@ -1,0 +1,28 @@
+:root{--primary:#2563eb;--dark:#172554;--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--background);color:var(--text)}
+header{background:#fff;padding:25px 35px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header h1{color:var(--dark);font-size:24px;margin-bottom:7px}header p{color:var(--muted);font-size:13px}
+a.voltar{color:var(--primary);font-size:14px;font-weight:bold;text-decoration:none}
+.container{max-width:1250px;margin:auto;padding:30px}
+.toolbar{display:grid;grid-template-columns:1fr 200px 220px;gap:12px;margin-bottom:22px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:7px;outline:none;font-size:14px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{min-height:110px;resize:vertical}
+.content{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:22px}.card h2{font-size:17px;margin-bottom:18px}
+.lista{display:flex;flex-direction:column;gap:8px;max-height:650px;overflow-y:auto}
+.item{border:1px solid var(--border);border-radius:8px;padding:13px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.item:hover,.item.sel{background:#eff6ff;border-color:var(--primary)}
+.item strong{display:block;color:var(--dark);margin-bottom:5px}.item small{color:var(--muted);display:block;margin-top:2px}
+.badge{display:inline-block;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:bold;background:#fee2e2;color:#b91c1c;margin-top:6px}
+.badge.Desistiu{background:#fef3c7;color:#b45309}.badge.Banco{background:#ede9fe;color:#5b21b6}.badge.Nao{background:#e2e8f0;color:#475569}
+.detalhes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.campo{padding-bottom:13px;border-bottom:1px solid var(--border);min-width:0}.campo.completo{grid-column:1/-1}
+.campo label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;font-weight:bold}
+.campo p{font-size:14px;overflow-wrap:anywhere}
+.acoes{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+button.p{background:var(--primary);color:#fff;border:0;border-radius:7px;padding:10px 16px;cursor:pointer;font-size:13px}
+button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);border-radius:7px;padding:10px 16px;cursor:pointer;font-size:13px}
+.vazio,#msg{color:var(--muted);font-size:13px;line-height:1.6}#msg{margin-bottom:18px}
+@media(max-width:800px){.content,.toolbar,.detalhes{grid-template-columns:1fr}.campo.completo{grid-column:auto}.container{padding:18px}header{padding:20px}}

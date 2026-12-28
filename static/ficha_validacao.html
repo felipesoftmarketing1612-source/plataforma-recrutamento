@@ -3,59 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha de Validação de Candidatos | Softmarketing</title>
-<style>
-:root{--green:#176b50;--green2:#eaf4ef;--ink:#202a26;--muted:#66736d;--line:#d7e1db;--bg:#f3f6f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);font-size:14px;line-height:1.4}
-.topbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}.brandmark{width:34px;height:34px;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-weight:800}.brand strong{font-size:15px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:11px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:var(--green);color:#fff}.secondary{background:#edf2ef;color:#294238}
-main{max-width:1050px;margin:24px auto;padding:0 16px 40px}.intro{margin:0 0 16px}.intro h1{font-size:23px;margin:0 0 4px}.intro p{margin:0;color:var(--muted)}
-.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 18px;box-shadow:0 3px 12px #183b2b0a}
-.section-title{display:flex;align-items:center;gap:10px;color:var(--green);font-size:16px;font-weight:800;margin:0 0 15px;padding-bottom:9px;border-bottom:2px solid var(--green2)}
-.section-title span{background:var(--green2);border-radius:6px;padding:4px 8px;font-size:12px}
-.subhead{font-weight:700;margin:16px 0 9px;color:#34463d}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.field{grid-column:span 3;min-width:0}.field.s2{grid-column:span 2}.field.s4{grid-column:span 4}.field.s5{grid-column:span 5}.field.s6{grid-column:span 6}.field.s8{grid-column:span 8}.field.s9{grid-column:span 9}.field.s12{grid-column:1/-1}
-label,.legend{display:block;font-weight:700;font-size:12px;color:#42534a;margin:0 0 5px}
-input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{width:100%;min-height:38px;border:1px solid #cbd8d0;border-radius:6px;padding:8px 10px;background:#fff;color:#17231d;font:inherit;outline:none}
-textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5018}
-.choicebox{border:1px solid var(--line);border-radius:7px;padding:10px 12px;display:flex;gap:9px 18px;flex-wrap:wrap;align-items:center;min-height:40px}
-.choice{display:inline-flex;align-items:center;gap:6px;font-weight:400;color:#29372f;font-size:13px;margin:0}.choice input{accent-color:var(--green);width:15px;height:15px;margin:0}
-.question{margin:13px 0}.question>label{font-size:13px;color:#29372f}.inline-field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.inline-field input[type=text]{flex:1;min-width:180px}
-.eval{border:1px solid var(--line);border-radius:9px;padding:16px;margin-top:14px}.eval h3{margin:0 0 13px;color:var(--green);font-size:15px}
-.footer-note{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}
-@media(max-width:700px){main{margin:14px auto;padding:0 10px 25px}.sheet{padding:15px}.field,.field.s2,.field.s4,.field.s5,.field.s6,.field.s8,.field.s9{grid-column:span 6}.field.s12{grid-column:1/-1}.topbar{position:static}}
-@media(max-width:430px){.field,.field.s2,.field.s4,.field.s5,.field.s6,.field.s8,.field.s9{grid-column:1/-1}.intro h1{font-size:20px}}
-@media print{
- @page{size:A4;margin:7mm}
- body{background:#fff;font-size:7.5pt;line-height:1.15}
- .topbar{display:none}
- main{max-width:none;margin:0;padding:0}
- .intro{margin:0 0 4px}
- .intro h1{font-size:12pt;margin:0 0 2px}
- .intro p{font-size:7pt}
- .sheet{box-shadow:none;border:0;border-radius:0;padding:0;margin:0 0 3mm;break-inside:auto}
- .section-title{font-size:9pt;margin:0 0 5px;padding-bottom:3px}
- .section-title span{padding:2px 5px;font-size:7pt}
- .subhead{margin:6px 0 3px;font-size:8pt}
- .grid{gap:4px}
- .field{break-inside:avoid}
- label,.legend{font-size:7pt;margin-bottom:2px}
- input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{
-   min-height:20px;padding:2px 4px;border:1px solid #aebbb3;font-size:7pt
- }
- textarea{min-height:30px}
- .choicebox{padding:3px 5px;gap:3px 7px;min-height:24px}
- .choice{font-size:7pt;gap:3px}
- .choice input{width:10px;height:10px}
- .question{margin:5px 0}
- .eval{break-inside:avoid;padding:6px;margin-top:6px}
- .eval h3{font-size:8pt;margin:0 0 5px}
- .footer-note{margin:4px;font-size:6pt}
- /* A primeira folha contém os dados e o perfil; a segunda, experiências e avaliações. */
- .sheet:nth-of-type(3){break-before:page;page-break-before:always}
- .page-break{break-before:auto!important;page-break-before:auto!important}
-}
-</style><link rel="stylesheet" href="/static/theme.css"><script src="/static/theme.js" defer></script></head>
+<link rel="stylesheet" href="/static/css/ficha_validacao.css"><link rel="stylesheet" href="/static/css/theme.css"><script src="/static/js/theme.js" defer></script></head>
 <body>
 <header class="topbar">
  <div class="brand"><div class="brandmark">S</div><div><strong>SOFTMARKETING</strong><small>Soluções em Comunicação · Ficha de R&S</small></div></div>
@@ -80,7 +28,7 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
    <div class="field s6"><label>Endereço</label><input type="text" name="endereco"></div><div class="field s2"><label>Nº</label><input type="text" name="numero"></div><div class="field s4"><label>Bairro</label><input type="text" name="bairro"></div>
    <div class="field s3"><label>CEP</label><input type="text" name="cep"></div><div class="field s5"><label>Cidade / Estado</label><input type="text" name="cidade"></div><div class="field s4"><label>E-mail</label><input type="email" name="email"></div>
    <div class="field s6"><label>Estado civil</label><div class="choicebox"><label class="choice"><input type="radio" name="estado_civil" value="Solteiro">Solteiro</label><label class="choice"><input type="radio" name="estado_civil" value="Casado / união estável">Casado / união estável</label><label class="choice"><input type="radio" name="estado_civil" value="Divorciado">Divorciado</label><label class="choice"><input type="radio" name="estado_civil" value="Viúvo">Viúvo</label></div></div>
-   <div class="field s6"><label>Filhos?</label><div class="choicebox"><label class="choice"><input type="radio" name="filhos" value="Sim">Sim</label><label class="choice"><input type="radio" name="filhos" value="Não">Não</label><span>Número:</span><input style="width:65px" type="text" name="numero_filhos"><span>Idades:</span><input style="flex:1;min-width:80px" type="text" name="idade_filhos"></div></div>
+   <div class="field s6"><label>Filhos?</label><div class="choicebox"><label class="choice"><input type="radio" name="filhos" value="Sim">Sim</label><label class="choice"><input type="radio" name="filhos" value="Não">Não</label><span>Número:</span><input class="children-count" type="text" name="numero_filhos"><span>Idades:</span><input class="children-ages" type="text" name="idade_filhos"></div></div>
   </div>
   <div class="subhead">Escolaridade</div>
   <div class="choicebox">
@@ -92,7 +40,7 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
    <label class="choice"><input type="checkbox" name="escolaridade" value="Pós-graduação / MBA">Pós-graduação / MBA</label>
    <label class="choice"><input type="checkbox" name="escolaridade" value="Técnico">Técnico</label>
   </div>
-  <div class="grid" style="margin-top:12px">
+  <div class="grid grid-spaced-small">
    <div class="field s4"><label>Curso</label><input type="text" name="curso"></div><div class="field s4"><label>Instituição</label><input type="text" name="instituicao"></div>
    <div class="field s4"><label>Modalidade</label><div class="choicebox"><label class="choice"><input type="radio" name="modalidade" value="Presencial">Presencial</label><label class="choice"><input type="radio" name="modalidade" value="EAD">EAD</label><label class="choice"><input type="radio" name="modalidade" value="Semipresencial">Semipresencial</label></div></div>
    <div class="field s5"><label>Tem reservista?</label><div class="choicebox"><label class="choice"><input type="radio" name="reservista" value="Sim">Sim</label><label class="choice"><input type="radio" name="reservista" value="Não">Não</label><label class="choice"><input type="radio" name="reservista" value="Não se aplica">Não se aplica</label></div></div>
@@ -109,7 +57,7 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
   <div class="question"><label>Escala de preferência</label><div class="choicebox">
    <label class="choice"><input type="checkbox" name="escala_pref" value="6X1 SEG SÁB R$1.621,00">6X1 SEG SÁB — R$ 1.621,00</label><label class="choice"><input type="checkbox" name="escala_pref" value="6X1 SEG DOM">6X1 SEG DOM</label><label class="choice"><input type="checkbox" name="escala_pref" value="30hs SEG SEX R$1.351,50">30hs SEG SEX — R$ 1.351,50</label><label class="choice"><input type="checkbox" name="escala_pref" value="CLT 30 ou 36hs">CLT 30 ou 36hs</label><label class="choice"><input type="checkbox" name="escala_pref" value="APRENDIZ R$1.351,50">APRENDIZ — R$ 1.351,50</label></div></div>
   <div class="question"><label>Você foi indicado por algum de nossos colaboradores? Se sim, qual o nome dele e a operação?</label><input type="text" name="indicacao"></div>
-  <div class="question"><label>Você é ex-funcionário?</label><div class="choicebox"><label class="choice"><input type="radio" name="ex_funcionario" value="Sim">Sim</label><label class="choice"><input type="radio" name="ex_funcionario" value="Não">Não</label><span>Carteira / operação:</span><input style="flex:1;min-width:180px" type="text" name="carteira"></div></div>
+  <div class="question"><label>Você é ex-funcionário?</label><div class="choicebox"><label class="choice"><input type="radio" name="ex_funcionario" value="Sim">Sim</label><label class="choice"><input type="radio" name="ex_funcionario" value="Não">Não</label><span>Carteira / operação:</span><input class="career-field" type="text" name="carteira"></div></div>
   <div class="question"><label>Você já participou de algum processo seletivo da Softmarketing?</label><div class="choicebox"><label class="choice"><input type="radio" name="processo_anterior" value="Sim">Sim</label><label class="choice"><input type="radio" name="processo_anterior" value="Não">Não</label></div></div>
   <div class="question"><label>Qual área você gostaria de atuar como operador de telemarketing dentro da Softmarketing?</label><div class="choicebox"><label class="choice"><input type="radio" name="area" value="Receptivo / SAC">Receptivo / SAC</label><label class="choice"><input type="radio" name="area" value="Ativo">Ativo</label></div></div>
   <div class="question"><label>Por qual motivo você escolheu a opção acima?</label><textarea name="motivo_area"></textarea></div>
@@ -118,11 +66,11 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
   <h2 class="section-title"><span>03</span> Experiências profissionais</h2>
   <div class="subhead">Empresa 1</div><div class="grid"><div class="field s6"><label>Empresa</label><input type="text" name="empresa1"></div><div class="field s6"><label>Cargo / Função</label><input type="text" name="cargo1"></div><div class="field s6"><label>Data de entrada e saída</label><input type="text" name="datas1" placeholder="Ex.: 01/2023 a 08/2024"></div><div class="field s6"><label>Motivo da saída</label><input type="text" name="saida1"></div></div>
   <div class="subhead">Empresa 2</div><div class="grid"><div class="field s6"><label>Empresa</label><input type="text" name="empresa2"></div><div class="field s6"><label>Cargo / Função</label><input type="text" name="cargo2"></div><div class="field s6"><label>Data de entrada e saída</label><input type="text" name="datas2" placeholder="Ex.: 01/2023 a 08/2024"></div><div class="field s6"><label>Motivo da saída</label><input type="text" name="saida2"></div></div>
-  <div class="grid" style="margin-top:20px"><div class="field s4"><label>Data</label><input type="date" name="data_assinatura"></div><div class="field s8"><label>Assinatura</label><input type="text" name="assinatura"></div></div>
+  <div class="grid grid-spaced-large"><div class="field s4"><label>Data</label><input type="date" name="data_assinatura"></div><div class="field s8"><label>Assinatura</label><input type="text" name="assinatura"></div></div>
  </section>
  <section class="sheet page-break">
   <h2 class="section-title"><span>04</span> Avaliação do supervisor</h2>
-  <p style="color:var(--muted);margin-top:-5px">Preenchimento do supervisor. Há dois blocos de avaliação, conforme a ficha original.</p>
+  <p class="supervisor-note">Preenchimento do supervisor. Há dois blocos de avaliação, conforme a ficha original.</p>
   <div class="eval"><h3>Avaliação do supervisor 1</h3>
    <div class="question"><label>Avaliação final</label><div class="choicebox"><label class="choice"><input type="radio" name="aval1_final" value="Aprovado">Aprovado</label><label class="choice"><input type="radio" name="aval1_final" value="Reprovado">Reprovado</label></div></div>
    <div class="grid"><div class="field s6"><label>Operação</label><input type="text" name="aval1_operacao"></div><div class="field s3"><label>Horário</label><input type="text" name="aval1_horario"></div><div class="field s3"><label>Observações</label><input type="text" name="aval1_obs"></div></div>
@@ -143,26 +91,4 @@ textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus
  </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script>
-const root=document.getElementById('document');
-document.getElementById('clear').addEventListener('click',()=>{if(confirm('Deseja limpar todos os campos do formulário?')){root.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value='';});}});
-document.getElementById('download').addEventListener('click',async function(){const btn=this;btn.disabled=true;btn.textContent='Preparando PDF...';try{
- const clone=root.cloneNode(true);clone.querySelectorAll('input,textarea,select').forEach((el,i)=>{const original=root.querySelectorAll('input,textarea,select')[i];const tag=document.createElement('div');tag.textContent=(original.type==='checkbox'||original.type==='radio')?(original.checked?'☑':'☐')+' '+(original.closest('label')?.textContent.trim()||''):original.value;tag.style.cssText='min-height:25px;padding:5px 7px;border:1px solid #aebbb3;border-radius:4px;white-space:pre-wrap;font:10px Arial;color:#17231d;';if(original.type==='checkbox'||original.type==='radio'){tag.style.display='inline-block';tag.style.border='0';tag.style.minHeight='0';tag.style.padding='0 4px'}el.replaceWith(tag);});
- const sheets=[...clone.querySelectorAll('.sheet')];
- const mk=(items)=>{const d=document.createElement('div');d.style.cssText='width:760px;background:#fff;padding:8px;font-family:Arial,Helvetica,sans-serif;color:#202a26;font-size:12px';items.forEach(n=>{n.style.cssText+=';box-shadow:none;border:0;margin:0 0 10px;padding:0';d.appendChild(n)});return d};
- const head=clone.querySelector('.intro');
- const pages=[mk([head,sheets[0],sheets[1]]),mk([sheets[2],sheets[3]])];
- const base={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
- const M=8,PW=210-2*M,PH=297-2*M;
- let pdf=null,n0=0;
- for(let i=0;i<pages.length;i++){
-  const canvas=await html2pdf().set(base).from(pages[i]).toCanvas().get('canvas');
-  if(!pdf){pdf=await html2pdf().set(base).from(pages[i]).toPdf().get('pdf');n0=pdf.getNumberOfPages();}
-  let w=PW,h=PW*canvas.height/canvas.width;if(h>PH){h=PH;w=PH*canvas.width/canvas.height;}
-  pdf.addPage('a4','portrait');
-  pdf.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',(210-w)/2,M,w,h);
- }
- for(let k=n0;k>=1;k--)pdf.deletePage(k);
- pdf.save('ficha-validacao-candidatos-preenchida.pdf');
- }catch(e){console.error(e);alert('Não foi possível gerar o PDF. Verifique sua conexão e tente novamente.')}finally{btn.disabled=false;btn.textContent='Baixar PDF preenchido';}});
-</script></body></html>
+<script src="/static/js/ficha_validacao.js" defer></script></body></html>

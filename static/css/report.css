@@ -1,0 +1,8 @@
+body{font-family:Arial,sans-serif;padding:24px;color:#1e293b}
+h2,h3{margin:0 0 12px}.periodo{font-size:12px;margin-bottom:22px}
+.relatorio-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}
+.relatorio-card{border:1px solid #ddd;border-radius:7px;padding:12px}
+.relatorio-card strong{display:block;font-size:21px;margin-bottom:5px}
+.relatorio-card span{font-size:11px}table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:10px}
+th{background:#f1f5f9}@media print{body{padding:0}}

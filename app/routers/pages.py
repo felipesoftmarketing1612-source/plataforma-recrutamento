@@ -1,0 +1,56 @@
+from fastapi import APIRouter
+from fastapi.responses import FileResponse, RedirectResponse
+
+from app.config import STATIC_DIR
+
+api = APIRouter()
+
+
+@api.get("/", include_in_schema=False)
+def home_page():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@api.get("/login", include_in_schema=False)
+def login_page():
+    return FileResponse(STATIC_DIR / "login.html")
+
+
+@api.get("/login.html", include_in_schema=False)
+def legacy_login_page():
+    return RedirectResponse("/login", status_code=308)
+
+
+@api.get("/acompanhamento", include_in_schema=False)
+def followups_page():
+    return FileResponse(STATIC_DIR / "acompanhamento.html")
+
+
+@api.get("/banco-de-talentos", include_in_schema=False)
+def talent_bank_page():
+    return FileResponse(STATIC_DIR / "banco-de-talentos.html")
+
+
+@api.get("/operacoes", include_in_schema=False)
+def operations_page():
+    return FileResponse(STATIC_DIR / "operations.html")
+
+
+@api.get("/manual", include_in_schema=False)
+def manual_page():
+    return FileResponse(STATIC_DIR / "manual.html")
+
+
+@api.get("/sac", include_in_schema=False)
+def sac_page():
+    return FileResponse(STATIC_DIR / "sac.html")
+
+
+@api.get("/informacoes-candidatos", include_in_schema=False)
+def candidate_info_page():
+    return FileResponse(STATIC_DIR / "informacoes-candidatos.html")
+
+
+@api.get("/ficha-validacao", include_in_schema=False)
+def validation_sheet_page():
+    return FileResponse(STATIC_DIR / "ficha_validacao.html")

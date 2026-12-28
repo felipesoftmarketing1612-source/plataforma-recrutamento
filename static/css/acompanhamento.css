@@ -1,0 +1,62 @@
+:root{--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4;--primary:#00ac70}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{min-height:100vh;background:var(--background);color:var(--text)}
+.page-header{position:relative;background:#fff;border-bottom:1px solid var(--border);padding:24px 80px}
+.page-header .theme-toggle{position:absolute;right:28px;top:24px}
+.page-heading,.container{max-width:1300px;margin:0 auto}
+.back-link{display:inline-block;margin-bottom:16px;color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold}
+.page-heading h1{font-size:25px;margin-bottom:7px}
+.page-heading p{color:var(--muted);font-size:13px}
+.container{padding:28px 30px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:24px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.panel-title h2{font-size:18px}
+.panel-title span{color:var(--muted);font-size:12px}
+.acompanhamento-intro{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.55}
+.agenda-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 18px}
+.agenda-nav{display:flex;align-items:center;gap:8px}
+.agenda-nav button,.agenda-mode button{background:#f1f5f9;color:#334155;padding:10px 13px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.agenda-mode{display:flex;gap:5px;margin-left:auto}
+.agenda-mode button.active{background:#dbeafe;color:#1d4ed8}
+.agenda-periodo{font-weight:bold;min-width:150px;text-align:center}
+.agenda-toolbar input{min-width:160px;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text)}
+.agenda-resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.agenda-resumo-card{border:1px solid var(--border);border-radius:9px;padding:14px;background:#fbfdff}
+.agenda-resumo-card small{display:block;color:var(--muted);margin-bottom:7px}
+.agenda-resumo-card strong{font-size:22px}
+.agenda-lista{display:flex;flex-direction:column;gap:10px}
+.agenda-card{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:8px;background:#fff}
+.agenda-hora{min-width:62px;font-size:13px;font-weight:bold;color:var(--primary)}
+.agenda-card-info{flex:1;min-width:0}
+.agenda-card-info strong{font-size:14px}
+.agenda-card-info p{color:var(--muted);font-size:12px;margin-top:5px}
+.agenda-dia-titulo{margin:17px 0 8px;font-size:13px;color:#475569;font-weight:bold;text-transform:capitalize}
+.agenda-vazio{padding:24px 15px;text-align:center;color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px}
+.acompanhamento-lista{display:grid;gap:12px;margin-top:22px}
+.acompanhamento-subtitle{margin:22px 0 12px;font-size:16px}
+.acompanhamento-card{padding:16px;border:1px solid var(--border);border-radius:9px;background:#fbfdff}
+.acompanhamento-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.acompanhamento-card-top h3{font-size:15px;margin-bottom:5px}
+.acompanhamento-card-top p{color:var(--muted);font-size:12px}
+.acompanhamento-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.acompanhamento-field label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px}
+.acompanhamento-field input,.acompanhamento-field select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text)}
+.acompanhamento-save{display:flex;align-items:center;gap:12px;margin-top:14px}
+.acompanhamento-save button{padding:10px 14px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer}
+.acompanhamento-save button:disabled{opacity:.7;cursor:wait}
+.acompanhamento-feedback{font-size:12px}
+.acompanhamento-feedback.error{color:#b91c1c}
+.acompanhamento-feedback.success{color:#15803d}
+.acompanhamento-badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:bold}
+@media(max-width:700px){
+  .page-header{padding:20px 70px 20px 20px}
+  .page-header .theme-toggle{right:16px;top:18px}
+  .container{padding:18px}
+  .panel{padding:18px}
+  .panel-title{align-items:flex-start;flex-direction:column}
+  .agenda-resumo{grid-template-columns:1fr}
+  .agenda-mode{margin-left:0}
+  .agenda-card{align-items:flex-start}
+  .acompanhamento-fields{grid-template-columns:1fr}
+  .acompanhamento-card-top{flex-direction:column}
+}

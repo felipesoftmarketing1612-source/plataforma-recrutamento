@@ -1,0 +1,52 @@
+:root{--green:#176b50;--green2:#eaf4ef;--ink:#202a26;--muted:#66736d;--line:#d7e1db;--bg:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);font-size:14px;line-height:1.4}
+.topbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.brandmark{width:34px;height:34px;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-weight:800}.brand strong{font-size:15px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:var(--green);color:#fff}.secondary{background:#edf2ef;color:#294238}
+main{max-width:1050px;margin:24px auto;padding:0 16px 40px}.intro{margin:0 0 16px}.intro h1{font-size:23px;margin:0 0 4px}.intro p{margin:0;color:var(--muted)}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 18px;box-shadow:0 3px 12px #183b2b0a}
+.section-title{display:flex;align-items:center;gap:10px;color:var(--green);font-size:16px;font-weight:800;margin:0 0 15px;padding-bottom:9px;border-bottom:2px solid var(--green2)}
+.section-title span{background:var(--green2);border-radius:6px;padding:4px 8px;font-size:12px}
+.subhead{font-weight:700;margin:16px 0 9px;color:#34463d}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.field{grid-column:span 3;min-width:0}.field.s2{grid-column:span 2}.field.s4{grid-column:span 4}.field.s5{grid-column:span 5}.field.s6{grid-column:span 6}.field.s8{grid-column:span 8}.field.s9{grid-column:span 9}.field.s12{grid-column:1/-1}
+.children-count{width:65px!important}.children-ages{flex:1;min-width:80px}.career-field{flex:1;min-width:180px}.grid-spaced-small{margin-top:12px}.grid-spaced-large{margin-top:20px}.supervisor-note{color:var(--muted);margin-top:-5px}
+label,.legend{display:block;font-weight:700;font-size:12px;color:#42534a;margin:0 0 5px}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{width:100%;min-height:38px;border:1px solid #cbd8d0;border-radius:6px;padding:8px 10px;background:#fff;color:#17231d;font:inherit;outline:none}
+textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5018}
+.choicebox{border:1px solid var(--line);border-radius:7px;padding:10px 12px;display:flex;gap:9px 18px;flex-wrap:wrap;align-items:center;min-height:40px}
+.choice{display:inline-flex;align-items:center;gap:6px;font-weight:400;color:#29372f;font-size:13px;margin:0}.choice input{accent-color:var(--green);width:15px;height:15px;margin:0}
+.question{margin:13px 0}.question>label{font-size:13px;color:#29372f}.inline-field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.inline-field input[type=text]{flex:1;min-width:180px}
+.eval{border:1px solid var(--line);border-radius:9px;padding:16px;margin-top:14px}.eval h3{margin:0 0 13px;color:var(--green);font-size:15px}
+.footer-note{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}
+@media(max-width:700px){main{margin:14px auto;padding:0 10px 25px}.sheet{padding:15px}.field,.field.s2,.field.s4,.field.s5,.field.s6,.field.s8,.field.s9{grid-column:span 6}.field.s12{grid-column:1/-1}.topbar{position:static}}
+@media(max-width:430px){.field,.field.s2,.field.s4,.field.s5,.field.s6,.field.s8,.field.s9{grid-column:1/-1}.intro h1{font-size:20px}}
+@media print{
+ @page{size:A4;margin:7mm}
+ body{background:#fff;font-size:7.5pt;line-height:1.15}
+ .topbar{display:none}
+ main{max-width:none;margin:0;padding:0}
+ .intro{margin:0 0 4px}
+ .intro h1{font-size:12pt;margin:0 0 2px}
+ .intro p{font-size:7pt}
+ .sheet{box-shadow:none;border:0;border-radius:0;padding:0;margin:0 0 3mm;break-inside:auto}
+ .section-title{font-size:9pt;margin:0 0 5px;padding-bottom:3px}
+ .section-title span{padding:2px 5px;font-size:7pt}
+ .subhead{margin:6px 0 3px;font-size:8pt}
+ .grid{gap:4px}
+ .field{break-inside:avoid}
+ label,.legend{font-size:7pt;margin-bottom:2px}
+ input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{
+   min-height:20px;padding:2px 4px;border:1px solid #aebbb3;font-size:7pt
+ }
+ textarea{min-height:30px}
+ .choicebox{padding:3px 5px;gap:3px 7px;min-height:24px}
+ .choice{font-size:7pt;gap:3px}
+ .choice input{width:10px;height:10px}
+ .question{margin:5px 0}
+ .eval{break-inside:avoid;padding:6px;margin-top:6px}
+ .eval h3{font-size:8pt;margin:0 0 5px}
+ .footer-note{margin:4px;font-size:6pt}
+ /* A primeira folha contém os dados e o perfil; a segunda, experiências e avaliações. */
+ .sheet:nth-of-type(3){break-before:page;page-break-before:always}
+ .page-break{break-before:auto!important;page-break-before:auto!important}
+}
