@@ -205,7 +205,7 @@ def public(r: Recruiter) -> dict:
 Base.metadata.create_all(engine)
 
 
-#validaçao email admin 
+#validaçao email admin
 
 def seed_admin():
     email, password = os.getenv("ADMIN_EMAIL"), os.getenv("ADMIN_PASSWORD")
@@ -256,7 +256,7 @@ def health(s: Session = Depends(db)):
     s.execute(select(1))
     return {"ok": True}
 
-#end points auth - 
+#end points auth -
 
 @api.post("/auth/register", status_code=201)
 def register(d: RegisterIn, s: Session = Depends(db)):
