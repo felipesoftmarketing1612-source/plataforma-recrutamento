@@ -1,5 +1,5 @@
 from datetime import date, time
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -76,6 +76,40 @@ class CandidateFollowUpOut(BaseModel):
     training_end_date: Optional[date]
     withdrawal_stage: Optional[str]
     withdrawal_date: Optional[date]
+
+
+class OperationVacancyBatchIn(BaseModel):
+    operation: str = Field(min_length=1, max_length=120)
+    job_title: str = Field(min_length=1, max_length=150)
+    quantity: int = Field(ge=1)
+    shift: Literal["Manhã", "Tarde", "Noite"]
+    opened_date: date
+
+    @field_validator("operation")
+    @classmethod
+    def validate_operation(cls, value: str) -> str:
+        if value not in OPERATIONS:
+            raise ValueError("Operação inválida.")
+        return value
+
+
+class OperationVacancyOut(BaseModel):
+    id: int
+    closed_date: Optional[date]
+
+
+class OperationVacancyBatchOut(BaseModel):
+    id: int
+    operation: str
+    job_title: str
+    quantity: int
+    shift: str
+    opened_date: date
+    vacancies: list[OperationVacancyOut]
+
+
+class OperationVacancyUpdate(BaseModel):
+    closed_date: Optional[date]
 
 
 class RegisterIn(BaseModel):

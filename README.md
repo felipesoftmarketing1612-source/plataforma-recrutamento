@@ -4,8 +4,9 @@ Projeto da plataforma de recrutamento da Softmarketing, feito para agiliziar e d
 
 - `main.py` mantém o ponto de entrada usado pelo deploy (`uvicorn main:app`).
 - `app/config.py`, `database.py`, `models.py`, `schemas.py` e `auth.py` concentram configuração, banco, modelos, validação de dados e autenticação.
-- `app/routers/` separa as rotas de autenticação, candidatos, acompanhamento, saúde e páginas.
+- `app/routers/` separa as rotas de autenticação, candidatos, vagas por operação, acompanhamento, saúde e páginas.
 - `app/services.py` contém regras compartilhadas dos candidatos e acompanhamentos.
+- A página `/operacoes` registra lotes de vagas por operação, cargo, turno e data de abertura, com fechamento individual e cálculo em dias corridos.
 - `static/*.html` contém a estrutura das páginas; os estilos ficam em `static/css/` e os scripts em `static/js/`.
 - `operations.py` mantém a lista de operações usada pelo recrutamento.
 - O painel principal contém somente a visão geral e a movimentação de candidatos; gestão de candidatos, agenda e relatórios ficam, respectivamente, em `/candidatos`, `/agenda` e `/relatorios`.

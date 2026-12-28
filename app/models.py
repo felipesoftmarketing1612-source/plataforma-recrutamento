@@ -1,7 +1,7 @@
 from datetime import date, time
 from typing import Optional
 
-from sqlalchemy import Boolean, Date, ForeignKey, String, Text, Time, UniqueConstraint
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text, Time, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -73,3 +73,28 @@ class CandidateFollowUp(Base):
     withdrawal_stage: Mapped[Optional[str]] = mapped_column(String(30))
     withdrawal_date: Mapped[Optional[date]] = mapped_column(Date)
     candidate: Mapped[Candidate] = relationship(back_populates="followups")
+
+
+class OperationVacancyBatch(Base):
+    __tablename__ = "operation_vacancy_batches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    operation: Mapped[str] = mapped_column(String(120))
+    job_title: Mapped[str] = mapped_column(String(150))
+    quantity: Mapped[int] = mapped_column(Integer)
+    shift: Mapped[str] = mapped_column(String(20))
+    opened_date: Mapped[date] = mapped_column(Date)
+    vacancies: Mapped[list["OperationVacancy"]] = relationship(
+        back_populates="batch", cascade="all, delete-orphan", order_by="OperationVacancy.id"
+    )
+
+
+class OperationVacancy(Base):
+    __tablename__ = "operation_vacancies"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    batch_id: Mapped[int] = mapped_column(
+        ForeignKey("operation_vacancy_batches.id", ondelete="CASCADE"), index=True
+    )
+    closed_date: Mapped[Optional[date]] = mapped_column(Date)
+    batch: Mapped[OperationVacancyBatch] = relationship(back_populates="vacancies")
