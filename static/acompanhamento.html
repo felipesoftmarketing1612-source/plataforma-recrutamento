@@ -68,13 +68,13 @@ body{min-height:100vh;background:var(--background);color:var(--text)}
   .acompanhamento-card-top{flex-direction:column}
 }
 </style>
-<link rel="stylesheet" href="theme.css">
-<script src="theme.js" defer></script>
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js" defer></script>
 </head>
 <body>
 <header class="page-header">
     <div class="page-heading">
-        <a class="back-link" href="index.html">← Voltar ao painel</a>
+        <a class="back-link" href="/">← Voltar ao painel</a>
         <h1>Acompanhamento de admitidos</h1>
         <p>Admissão, integração, treinamento e desistências.</p>
     </div>
@@ -121,7 +121,7 @@ body{min-height:100vh;background:var(--background);color:var(--text)}
 <script>
 const API_BASE = window.SOFTMARKETING_API_URL || "/api";
 const accessToken = sessionStorage.getItem("accessToken");
-if (!accessToken) window.location.replace("login.html");
+if (!accessToken) window.location.replace("/login");
 
 const apiFetch = async (path, options = {}) => {
     const response = await fetch(`${API_BASE}${path}`, {
@@ -137,7 +137,7 @@ const apiFetch = async (path, options = {}) => {
     if (response.status === 401) {
         sessionStorage.removeItem("accessToken");
         sessionStorage.removeItem("funcionarioLogado");
-        window.location.replace("login.html");
+        window.location.replace("/login");
         throw new Error("Sua sessão expirou. Entre novamente.");
     }
     if (!response.ok) {

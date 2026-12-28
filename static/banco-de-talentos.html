@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Banco de Talentos</title>
-<link rel="icon" href="/favicon.ico?v=2">
+<link rel="icon" href="/static/favicon.ico?v=2">
 <style>
 :root{--primary:#2563eb;--dark:#172554;--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
@@ -35,13 +35,13 @@ button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);bo
 .vazio,#msg{color:var(--muted);font-size:13px;line-height:1.6}#msg{margin-bottom:18px}
 @media(max-width:800px){.content,.toolbar,.detalhes{grid-template-columns:1fr}.campo.completo{grid-column:auto}.container{padding:18px}header{padding:20px}}
 </style>
-<link rel="stylesheet" href="theme.css">
-<script src="theme.js" defer></script>
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js" defer></script>
 </head>
 <body>
 <header>
 <div><h1>Banco de Talentos</h1><p>Candidatos que não avançaram no processo, para consulta em futuras vagas.</p></div>
-<a class="voltar" href="index.html">← Voltar ao painel</a>
+<a class="voltar" href="/">← Voltar ao painel</a>
 </header>
 <main class="container">
 <div id="msg">Carregando...</div>
@@ -57,13 +57,13 @@ button.s{background:#fff;color:var(--primary);border:1px solid var(--primary);bo
 </main>
 <script>
 const token=sessionStorage.getItem("accessToken");
-if(!token)location.replace("login.html");
+if(!token)location.replace("/login");
 const BANCO=["Banco de Talentos","Reprovado","Desistiu","Não compareceu"];
 let todos=[],sel=null,operacoesDisponiveis=[];
 const $=id=>document.getElementById(id);
 async function api(path,opt={}){
   const r=await fetch("/api"+path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.body?{"Content-Type":"application/json"}:{})}});
-  if(r.status===401){sessionStorage.removeItem("accessToken");location.replace("login.html");}
+  if(r.status===401){sessionStorage.removeItem("accessToken");location.replace("/login");}
   const j=r.status===204?null:await r.json();
   if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"Erro na operação.");
   return j;

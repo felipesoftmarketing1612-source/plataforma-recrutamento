@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Operações | Plataforma de Recrutamento</title>
-<link rel="icon" href="/favicon.ico?v=2">
+<link rel="icon" href="/static/favicon.ico?v=2">
 <style>
 :root{--primary:#2563eb;--dark:#172554;--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
@@ -37,13 +37,13 @@ button{padding:11px 15px;border:0;border-radius:7px;background:var(--primary);co
 .vazio{padding:16px 0;color:var(--muted);font-size:13px}
 @media(max-width:750px){header{padding:20px}.area-operacoes{grid-template-columns:1fr}main{padding:20px 14px}}
 </style>
-<link rel="stylesheet" href="theme.css">
-<script src="theme.js" defer></script>
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js" defer></script>
 </head>
 <body>
 <header>
   <div><h1>Operações</h1><p>Consulte os candidatos vinculados a cada operação.</p></div>
-  <a href="index.html">← Voltar ao painel</a>
+  <a href="/">← Voltar ao painel</a>
 </header>
 <main>
   <div class="toolbar">
@@ -55,7 +55,7 @@ button{padding:11px 15px;border:0;border-radius:7px;background:var(--primary);co
 </main>
 <script>
 const token=sessionStorage.getItem("accessToken");
-if(!token)location.replace("login.html");
+if(!token)location.replace("/login");
 const $=id=>document.getElementById(id);
 let operacoes=[],candidatos=[];
 const AREAS=[
@@ -72,7 +72,7 @@ async function api(path){
   const result=response.status===204?null:await response.json();
   if(response.status===401){
     sessionStorage.removeItem("accessToken");
-    location.replace("login.html");
+    location.replace("/login");
     throw new Error("Sua sessão expirou.");
   }
   if(!response.ok)throw new Error(typeof result.detail==="string"?result.detail:"Não foi possível carregar os dados.");

@@ -1,9 +1,11 @@
 import hashlib, hmac, os, secrets
 from datetime import date, time, datetime, timedelta, timezone
+from pathlib import Path
 from typing import Optional
 
 import jwt
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -25,6 +27,7 @@ class Base(DeclarativeBase):
     pass
 
 
+#TABELAS BANCO DE DADOS
 class Recruiter(Base):
     __tablename__ = "recruiters"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -179,6 +182,7 @@ class LoginIn(BaseModel):
     password: str
 
 
+
 def hash_password(p: str) -> str:
     salt = secrets.token_bytes(16)
     h = hashlib.scrypt(p.encode(), salt=salt, n=2**14, r=8, p=1)
@@ -200,6 +204,8 @@ def public(r: Recruiter) -> dict:
 
 Base.metadata.create_all(engine)
 
+
+#validaçao email admin 
 
 def seed_admin():
     email, password = os.getenv("ADMIN_EMAIL"), os.getenv("ADMIN_PASSWORD")
@@ -250,6 +256,7 @@ def health(s: Session = Depends(db)):
     s.execute(select(1))
     return {"ok": True}
 
+#end points auth - 
 
 @api.post("/auth/register", status_code=201)
 def register(d: RegisterIn, s: Session = Depends(db)):
@@ -288,6 +295,7 @@ def approve(rid: int, _: Recruiter = Depends(admin_only), s: Session = Depends(d
     s.commit()
     return public(r)
 
+#end points candidatos e acompanhamento
 
 @api.get("/recruiters")
 def recruiters(_: Recruiter = Depends(current_user), s: Session = Depends(db)):
@@ -473,4 +481,52 @@ def delete_candidate(cid: int, _: Recruiter = Depends(current_user), s: Session 
 
 app = FastAPI(title="Plataforma de Recrutamento")
 app.include_router(api)
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+def home_page():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/login", include_in_schema=False)
+def login_page():
+    return FileResponse(STATIC_DIR / "login.html")
+
+
+@app.get("/acompanhamento", include_in_schema=False)
+def followups_page():
+    return FileResponse(STATIC_DIR / "acompanhamento.html")
+
+
+@app.get("/banco-de-talentos", include_in_schema=False)
+def talent_bank_page():
+    return FileResponse(STATIC_DIR / "banco-de-talentos.html")
+
+
+@app.get("/operacoes", include_in_schema=False)
+def operations_page():
+    return FileResponse(STATIC_DIR / "operations.html")
+
+
+@app.get("/manual", include_in_schema=False)
+def manual_page():
+    return FileResponse(STATIC_DIR / "manual.html")
+
+
+@app.get("/sac", include_in_schema=False)
+def sac_page():
+    return FileResponse(STATIC_DIR / "sac.html")
+
+
+@app.get("/informacoes-candidatos", include_in_schema=False)
+def candidate_info_page():
+    return FileResponse(STATIC_DIR / "informacoes-candidatos.html")
+
+
+@app.get("/ficha-validacao", include_in_schema=False)
+def validation_sheet_page():
+    return FileResponse(STATIC_DIR / "ficha_validacao.html")
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
