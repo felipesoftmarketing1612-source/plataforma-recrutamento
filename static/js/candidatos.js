@@ -24,6 +24,12 @@ function renderCandidates() {
         email.className = "candidate-email";
         email.textContent = candidate.email;
         nameCell.append(name, email);
+        if (candidate.status === "Reprovado" && candidate.motivoReprovacao) {
+            const rejectionReason = document.createElement("div");
+            rejectionReason.className = "candidate-rejection-reason";
+            rejectionReason.textContent = `Motivo: ${candidate.motivoReprovacao}`;
+            nameCell.appendChild(rejectionReason);
+        }
         row.appendChild(nameCell);
 
         [candidate.vaga, app.formatarData(candidate.data), candidate.recrutador].forEach(value => {
@@ -83,6 +89,16 @@ function closeCandidateModal() {
     document.getElementById("form").reset();
     document.getElementById("candidateId").value = "";
     document.getElementById("tituloFormulario").textContent = "Cadastrar entrevista";
+    updateRejectionReasonVisibility();
+}
+
+function updateRejectionReasonVisibility() {
+    const rejected = document.getElementById("status").value === "Reprovado";
+    const container = document.getElementById("motivoReprovacaoContainer");
+    const reason = document.getElementById("motivoReprovacao");
+    if (!rejected && !document.getElementById("candidateId").value) reason.value = "";
+    container.hidden = !rejected;
+    reason.required = rejected;
 }
 
 function editCandidate(candidate) {
@@ -95,10 +111,13 @@ function editCandidate(candidate) {
     document.getElementById("endereco").value = candidate.endereco;
     document.getElementById("nascimento").value = candidate.nascimento;
     document.getElementById("observacoes").value = candidate.observacoes;
+    document.getElementById("vaga").value = candidate.vaga || "";
+    document.getElementById("motivoReprovacao").value = candidate.motivoReprovacao || "";
     document.getElementById("data").value = candidate.data;
     document.getElementById("horario").value = (candidate.horario || "").slice(0, 5);
     document.getElementById("recrutador").value = candidate.recrutador;
     document.getElementById("status").value = candidate.status;
+    updateRejectionReasonVisibility();
     Array.from(document.getElementById("operacoes").options).forEach(option => {
         option.selected = candidate.operacoes.includes(option.value);
     });
@@ -145,6 +164,7 @@ function populateOperations() {
 document.addEventListener("recruitment:candidates-updated", renderCandidates);
 document.getElementById("pesquisa").addEventListener("input", renderCandidates);
 document.getElementById("filtro").addEventListener("change", renderCandidates);
+document.getElementById("status").addEventListener("change", updateRejectionReasonVisibility);
 document.querySelectorAll('[data-action="open-candidate-modal"]').forEach(button => {
     button.addEventListener("click", openCandidateModal);
 });
@@ -161,8 +181,9 @@ document.getElementById("form").addEventListener("submit", async event => {
         endereco: document.getElementById("endereco").value.trim(),
         nascimento: document.getElementById("nascimento").value,
         observacoes: document.getElementById("observacoes").value.trim(),
+        motivoReprovacao: document.getElementById("motivoReprovacao").value.trim(),
         operacoes: Array.from(document.getElementById("operacoes").selectedOptions, option => option.value),
-        vaga: "Operador de Telemarketing",
+        vaga: document.getElementById("vaga").value.trim(),
         data: document.getElementById("data").value,
         horario: document.getElementById("horario").value,
         recrutador: document.getElementById("recrutador").value,

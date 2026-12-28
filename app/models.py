@@ -28,6 +28,7 @@ class Candidate(Base):
     address: Mapped[Optional[str]] = mapped_column(String(300))
     birth_date: Mapped[Optional[date]] = mapped_column(Date)
     notes: Mapped[Optional[str]] = mapped_column(Text)
+    rejection_reason: Mapped[Optional[str]] = mapped_column(Text)
     job_vacancy: Mapped[str] = mapped_column(String(150))
     interview_date: Mapped[date] = mapped_column(Date)
     interview_time: Mapped[time] = mapped_column(Time)

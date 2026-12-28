@@ -33,6 +33,8 @@ def list_candidates(_: Recruiter = Depends(current_user), s: Session = Depends(d
 @api.post("/candidates", response_model=CandidateOut, status_code=201)
 def create_candidate(c: CandidateIn, _: Recruiter = Depends(current_user), s: Session = Depends(db)):
     check_status(c.status)
+    if c.status == "Reprovado" and not c.rejection_reason:
+        raise HTTPException(422, "Informe o motivo da reprovação.")
     if s.scalar(select(Candidate).where(Candidate.cpf == c.cpf)):
         raise HTTPException(409, "CPF já cadastrado.")
     data = c.model_dump(exclude={"operations"})
@@ -60,8 +62,10 @@ def update_candidate(cid: int, c: CandidateIn, _: Recruiter = Depends(current_us
     if dup:
         raise HTTPException(409, "CPF já cadastrado.")
     assigned_operations = {assignment.operation for assignment in o.operation_assignments}
-    for k, v in c.model_dump(exclude={"operations"}).items():
+    for k, v in c.model_dump(exclude={"operations", "rejection_reason"}).items():
         setattr(o, k, v)
+    if "rejection_reason" in c.model_fields_set:
+        o.rejection_reason = c.rejection_reason
     if c.operations is not None:
         desired_operations = set(c.operations)
         o.operation_assignments = [

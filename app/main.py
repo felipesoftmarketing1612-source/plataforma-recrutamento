@@ -1,5 +1,6 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 
 from app.auth import seed_admin
 from app.config import STATIC_DIR
@@ -7,6 +8,15 @@ from app.database import Base, engine
 from app.routers import auth, candidates, followups, health, operation_vacancies, pages
 
 Base.metadata.create_all(engine)
+with engine.begin() as connection:
+    if connection.dialect.name == "postgresql":
+        connection.execute(
+            text("ALTER TABLE candidates ADD COLUMN IF NOT EXISTS rejection_reason TEXT")
+        )
+    else:
+        candidate_columns = {column["name"] for column in inspect(connection).get_columns("candidates")}
+        if "rejection_reason" not in candidate_columns:
+            connection.execute(text("ALTER TABLE candidates ADD COLUMN rejection_reason TEXT"))
 seed_admin()
 
 app = FastAPI(title="Plataforma de Recrutamento")

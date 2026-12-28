@@ -10,6 +10,7 @@ Projeto da plataforma de recrutamento da Softmarketing, feito para agiliziar e d
 - O relatório inclui aberturas por operação na semana e no mês atuais, além do prazo de fechamento de cada vaga no período selecionado.
 - `static/*.html` contém a estrutura das páginas; os estilos ficam em `static/css/` e os scripts em `static/js/`.
 - `operations.py` mantém a lista de operações usada pelo recrutamento.
+- O cadastro de candidatos permite informar a vaga/função e exige motivo quando o status é `Reprovado`; esse motivo é armazenado separado das observações.
 - O painel principal contém somente a visão geral e a movimentação de candidatos; gestão de candidatos, agenda e relatórios ficam, respectivamente, em `/candidatos`, `/agenda` e `/relatorios`.
 
 ## Deploy no Railway

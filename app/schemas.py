@@ -15,7 +15,8 @@ class CandidateIn(BaseModel):
     address: Optional[str] = None
     birth_date: Optional[date] = None
     notes: Optional[str] = None
-    job_vacancy: str = "Operador de Telemarketing"
+    rejection_reason: Optional[str] = Field(default=None, max_length=1000)
+    job_vacancy: str = Field(default="Operador de Telemarketing", min_length=1, max_length=150)
     interview_date: date
     interview_time: time
     recruiter_name: str
@@ -29,6 +30,19 @@ class CandidateIn(BaseModel):
             raise ValueError("Operação inválida.")
         if value is not None and len(value) != len(set(value)):
             raise ValueError("Não é permitido repetir uma operação.")
+        return value
+
+    @field_validator("rejection_reason")
+    @classmethod
+    def clean_rejection_reason(cls, value: Optional[str]) -> Optional[str]:
+        return value.strip() or None if value else None
+
+    @field_validator("job_vacancy")
+    @classmethod
+    def clean_job_vacancy(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Informe a vaga ou função do candidato.")
         return value
 
 
