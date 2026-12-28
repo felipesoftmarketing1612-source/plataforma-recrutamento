@@ -483,6 +483,7 @@ app = FastAPI(title="Plataforma de Recrutamento")
 app.include_router(api)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+# end points front end
 
 @app.get("/", include_in_schema=False)
 def home_page():
