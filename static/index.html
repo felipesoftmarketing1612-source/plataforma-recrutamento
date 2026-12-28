@@ -27,6 +27,8 @@ body { background:var(--background); color:var(--text); }
     .sidebar:not(:hover) .logo span,
     .sidebar:not(:hover) .menu-label,
     .sidebar:not(:hover) .nav-item span:nth-child(2) { display:none; }
+    .sidebar:not(:hover) { scrollbar-width:none; }
+    .sidebar:not(:hover)::-webkit-scrollbar { display:none; }
     .sidebar:not(:hover) .nav-item { justify-content:center; padding:13px 5px; }
     .sidebar:hover { width:245px; padding:25px 17px; box-shadow:8px 0 20px rgba(15,23,42,.12); }
     .sidebar:hover .logo { justify-content:flex-start; padding:5px 12px 35px; }
