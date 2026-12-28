@@ -19,7 +19,7 @@ function renderRecruiters() {
     names.forEach(name => select.add(new Option(name, name)));
 
     const user = app.state.funcionario;
-    if (user && user.name) {
+    if (user && user.name && user.role !== "admin") {
         if (!names.includes(user.name)) select.add(new Option(user.name, user.name));
         select.value = user.name;
         select.disabled = true;
@@ -28,7 +28,9 @@ function renderRecruiters() {
         select.disabled = false;
         select.value = names.includes(previous) ? previous : "";
         document.getElementById("agendaResponsavel").textContent =
-            "Visão demonstrativa — selecione um recrutador";
+            user && user.role === "admin"
+                ? "Visão geral — selecione um recrutador"
+                : "Visão demonstrativa — selecione um recrutador";
     }
 
     const list = document.getElementById("listaRecrutadores");
