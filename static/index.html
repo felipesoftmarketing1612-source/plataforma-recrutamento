@@ -13,7 +13,8 @@
 body { background:var(--background); color:var(--text); }
 .layout { display:flex; min-height:100vh; }
 .sidebar { width:245px; background:#fff; border-right:1px solid var(--border); padding:25px 17px; display:flex; flex-direction:column; position:fixed; height:100vh; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin; }
-.logo { font-size:23px; font-weight:bold; color:var(--primary); padding:5px 12px 35px; }
+.logo { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:bold; color:var(--primary); padding:5px 12px 35px; line-height:1.15; }
+.logo img { width:42px; height:42px; flex:none; object-fit:contain; border-radius:50%; }
 .logo span { color:var(--dark); }
 .menu-label { color:#94a3b8; font-size:11px; font-weight:bold; letter-spacing:1px; padding:0 12px; margin-bottom:12px; }
 .nav-item { display:flex; align-items:center; gap:12px; padding:13px; margin-bottom:5px; color:var(--muted); border-radius:7px; cursor:pointer; font-size:14px; }
@@ -162,8 +163,8 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 }
 @media(max-width:700px) {
     .sidebar { width:65px; padding:15px 7px; }
-    .logo { font-size:0; padding:10px; }
-    .logo:first-letter { font-size:22px; }
+    .logo { justify-content:center; padding:10px; }
+    .logo span { display:none; }
     .menu-label, .nav-item span, .sidebar-bottom { display:none; }
     .nav-item { justify-content:center; padding:14px 5px; }
     .main { margin-left:65px; width:calc(100% - 65px); }
@@ -187,7 +188,10 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 
 <aside class="sidebar">
 
-    <div class="logo">Plataforma de Recrutamento</div>
+    <div class="logo">
+        <img src="/static/softmarketing%20logo.png" alt="Softmarketing">
+        <span>Plataforma de Recrutamento</span>
+    </div>
 
     <div class="menu-label">MENU PRINCIPAL</div>
 
