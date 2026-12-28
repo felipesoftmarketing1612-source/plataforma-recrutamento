@@ -38,6 +38,11 @@ html[data-theme="dark"] .login-container{
   border-color:#334155!important;
   color:#e2e8f0;
 }
+html[data-theme="dark"] .metric{
+  background-color:#17263b!important;
+  border-color:#40536d!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.22);
+}
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] header{
   border-color:#334155!important;
@@ -57,6 +62,14 @@ html[data-theme="dark"] .funnel-item,
 html[data-theme="dark"] .metric h2,
 html[data-theme="dark"] .operacao summary strong{
   color:#e2e8f0!important;
+}
+html[data-theme="dark"] .metric-label{
+  color:#d1dce9!important;
+  font-weight:600;
+}
+html[data-theme="dark"] .metric-icon{
+  background-color:#263c57!important;
+  color:#bfdbfe!important;
 }
 html[data-theme="dark"] p,
 html[data-theme="dark"] small,
