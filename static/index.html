@@ -48,6 +48,7 @@ body { background:var(--background); color:var(--text); }
 .heading h1 { font-size:25px; margin-bottom:8px; }
 .heading p { color:var(--muted); font-size:14px; }
 button { cursor:pointer; border:none; border-radius:7px; padding:12px 17px; font-weight:bold; }
+.main button:not(.theme-toggle) { padding:8px 11px; font-size:13px; }
 .primary { background:var(--primary); color:white; }
 .primary:hover { background:#1d4ed8; }
 .metrics { display:grid; grid-template-columns:repeat(4, 1fr); gap:17px; margin-bottom:25px; }
@@ -113,7 +114,9 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 .recrutadores-adicionar input { flex:1; min-width:0; padding:9px 11px; border:1px solid #cbd5e1; border-radius:7px; }
 .recrutadores-adicionar button { padding:9px 13px; background:#2563eb; color:white; border-radius:7px; }
 .recrutadores-lista { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
-.recrutador-tag { padding:6px 10px; background:#e0e7ff; color:#3730a3; border-radius:20px; font-size:12px; }
+.recrutador-tag { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; background:#e0e7ff; color:#3730a3; border-radius:20px; font-size:12px; }
+.recrutador-aprovar { background:#dcfce7; color:#15803d; }
+.recrutador-recusar { background:#fee2e2; color:#b91c1c; }
 @media (max-width:600px) {
   .recrutadores-topo { align-items:flex-start; flex-direction:column; }
   .recrutadores-adicionar { width:100%; }
@@ -1258,6 +1261,7 @@ async function carregarAprovacoes() {
             row.textContent = `${recruiter.name} (${recruiter.email}) `;
             const approve = document.createElement("button");
             approve.type = "button";
+            approve.className = "recrutador-aprovar";
             approve.textContent = "Aprovar";
             approve.addEventListener("click", async () => {
                 try {
@@ -1267,7 +1271,21 @@ async function carregarAprovacoes() {
                     alert(error.message);
                 }
             });
+            const reject = document.createElement("button");
+            reject.type = "button";
+            reject.className = "recrutador-recusar";
+            reject.textContent = "Recusar";
+            reject.addEventListener("click", async () => {
+                if (!confirm(`Recusar o cadastro de ${recruiter.name}? O recrutador poderá se cadastrar novamente.`)) return;
+                try {
+                    await apiFetch(`/auth/${recruiter.id}/pending`, {method: "DELETE"});
+                    await carregarAprovacoes();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
             row.appendChild(approve);
+            row.appendChild(reject);
             list.appendChild(row);
         });
     } catch (error) {

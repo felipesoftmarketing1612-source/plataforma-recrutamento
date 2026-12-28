@@ -295,6 +295,20 @@ def approve(rid: int, _: Recruiter = Depends(admin_only), s: Session = Depends(d
     s.commit()
     return public(r)
 
+
+@api.delete("/auth/{rid}/pending", status_code=204)
+def reject_pending_recruiter(
+    rid: int, _: Recruiter = Depends(admin_only), s: Session = Depends(db)
+):
+    recruiter = s.get(Recruiter, rid)
+    if not recruiter:
+        raise HTTPException(404, "Cadastro não encontrado.")
+    if recruiter.approved:
+        raise HTTPException(409, "Não é possível recusar uma conta já aprovada.")
+    s.delete(recruiter)
+    s.commit()
+
+
 #end points candidatos e acompanhamento
 
 @api.get("/recruiters")
