@@ -71,10 +71,12 @@ html[data-theme="dark"] .metric-icon{
   background-color:#263c57!important;
   color:#bfdbfe!important;
 }
-html[data-theme="dark"] .main .primary{
+html[data-theme="dark"] .main .primary,
+html[data-theme="dark"] .modal .primary{
   background-color:#00ac70!important;
 }
-html[data-theme="dark"] .main .primary:hover{
+html[data-theme="dark"] .main .primary:hover,
+html[data-theme="dark"] .modal .primary:hover{
   background-color:#008f5d!important;
 }
 html[data-theme="dark"] p,
