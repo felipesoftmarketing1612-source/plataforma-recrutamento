@@ -1,7 +1,126 @@
 const app = window.RecruitmentApp;
 let reportGenerated = false;
 
-function updateReport() {
+function daysBetween(start, end) {
+    const toUtc = value => {
+        const [year, month, day] = value.split("-").map(Number);
+        return Date.UTC(year, month - 1, day);
+    };
+    return Math.max(0, Math.floor((toUtc(end) - toUtc(start)) / 86400000));
+}
+
+function sumOpenedVacancies(openings, start, end, operation) {
+    return openings.reduce((total, opening) => {
+        if (operation && opening.operation !== operation) return total;
+        if (opening.opened_date < start || opening.opened_date > end) return total;
+        return total + opening.quantity;
+    }, 0);
+}
+
+function vacancyPeriods() {
+    const today = new Date();
+    const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    return {
+        today: app.dataISO(today),
+        weekStart: app.dataISO(weekStart),
+        weekEnd: app.dataISO(weekEnd),
+        monthStart: app.dataISO(monthStart),
+        monthEnd: app.dataISO(monthEnd)
+    };
+}
+
+function renderVacancyReport(openings, start, end) {
+    const periods = vacancyPeriods();
+    const periodOpenings = openings.filter(opening =>
+        (!start || opening.opened_date >= start) &&
+        (!end || opening.opened_date <= end)
+    );
+    const weekTotal = sumOpenedVacancies(openings, periods.weekStart, periods.weekEnd);
+    const monthTotal = sumOpenedVacancies(openings, periods.monthStart, periods.monthEnd);
+    const selectedPeriodTotal = periodOpenings.reduce((total, opening) => total + opening.quantity, 0);
+    document.getElementById("relVagasSemana").textContent = weekTotal;
+    document.getElementById("relVagasMes").textContent = monthTotal;
+    document.getElementById("relVagasPeriodo").textContent = selectedPeriodTotal;
+
+    const operations = [...new Set([
+        ...app.state.operacoesDisponiveis,
+        ...openings.map(opening => opening.operation)
+    ])].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const operationTable = document.getElementById("tabelaVagasPorOperacao");
+    operationTable.replaceChildren();
+    const operationRows = operations.map(operation => ({
+        operation,
+        week: sumOpenedVacancies(openings, periods.weekStart, periods.weekEnd, operation),
+        month: sumOpenedVacancies(openings, periods.monthStart, periods.monthEnd, operation),
+        selected: periodOpenings
+            .filter(opening => opening.operation === operation)
+            .reduce((total, opening) => total + opening.quantity, 0)
+    })).filter(row => row.week || row.month || row.selected);
+    if (!operationRows.length) {
+        const row = operationTable.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 4;
+        cell.textContent = "Nenhuma abertura encontrada para os períodos selecionados.";
+    } else {
+        operationRows.forEach(item => {
+            const row = operationTable.insertRow();
+            [item.operation, item.week, item.month, item.selected].forEach(value => {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+        });
+    }
+
+    const vacancyRows = [];
+    periodOpenings.forEach(opening => {
+        opening.vacancies.forEach(vacancy => {
+            const closed = Boolean(vacancy.closed_date);
+            vacancyRows.push({
+                operation: opening.operation,
+                jobTitle: opening.job_title,
+                shift: opening.shift,
+                opened: opening.opened_date,
+                closed: vacancy.closed_date,
+                duration: daysBetween(opening.opened_date, vacancy.closed_date || periods.today),
+                status: closed ? "Fechada" : "Em aberto"
+            });
+        });
+    });
+    vacancyRows.sort((a, b) =>
+        (a.opened + a.operation + a.jobTitle).localeCompare(b.opened + b.operation + b.jobTitle)
+    );
+    const vacancyTable = document.getElementById("tabelaVagasRelatorio");
+    vacancyTable.replaceChildren();
+    if (!vacancyRows.length) {
+        const row = vacancyTable.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 7;
+        cell.textContent = "Nenhuma vaga encontrada para o período selecionado.";
+    } else {
+        vacancyRows.forEach(item => {
+            const row = vacancyTable.insertRow();
+            [
+                item.operation,
+                item.jobTitle,
+                item.shift,
+                app.formatarData(item.opened),
+                item.closed ? app.formatarData(item.closed) : "—",
+                item.duration,
+                item.status
+            ].forEach(value => {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+        });
+    }
+}
+
+async function updateReport() {
     const start = document.getElementById("relatorioInicio").value;
     const end = document.getElementById("relatorioFim").value;
     const recruiterSelect = document.getElementById("relatorioRecrutador");
@@ -10,6 +129,15 @@ function updateReport() {
 
     if (start && end && start > end) {
         alert("A data inicial não pode ser maior que a data final.");
+        return;
+    }
+
+    reportGenerated = false;
+    let openings;
+    try {
+        openings = await app.apiFetch("/operation-vacancy-batches");
+    } catch (error) {
+        alert(`Não foi possível carregar as vagas abertas: ${error.message}`);
         return;
     }
 
@@ -35,6 +163,7 @@ function updateReport() {
     document.getElementById("relAgendados").textContent = countStatus("Agendado");
     document.getElementById("relDesistiu").textContent = countStatus("Desistiu");
     document.getElementById("relFaltas").textContent = countStatus("Não compareceu");
+    renderVacancyReport(openings, start, end);
 
     const table = document.getElementById("tabelaRelatorio");
     table.replaceChildren();
@@ -57,8 +186,8 @@ function updateReport() {
 }
 
 function downloadReportPdf() {
-    if (!Number(document.getElementById("relTotal").textContent)) {
-        alert("Gere um relatório com candidatos antes de baixar.");
+    if (!reportGenerated) {
+        alert("Gere o relatório antes de baixar.");
         return;
     }
     const start = document.getElementById("relatorioInicio").value || "Todos";
