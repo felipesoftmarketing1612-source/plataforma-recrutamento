@@ -14,6 +14,7 @@ clean code quando estiver terminando de aplicar as funçoes principais do projet
 - `app/services.py` contém regras compartilhadas dos candidatos e acompanhamentos.
 - `static/*.html` contém a estrutura das páginas; os estilos ficam em `static/css/` e os scripts em `static/js/`.
 - `operations.py` mantém a lista de operações usada pelo recrutamento.
+- O painel principal contém somente a visão geral e a movimentação de candidatos; gestão de candidatos, agenda e relatórios ficam, respectivamente, em `/candidatos`, `/agenda` e `/relatorios`.
 
 ## Deploy no Railway
 

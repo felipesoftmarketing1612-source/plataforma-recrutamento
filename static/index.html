@@ -3,192 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Plataforma de Recrutamento | Gestão de Recrutamento</title>
+<title>Plataforma de Recrutamento | Visão geral</title>
 <link rel="icon" href="/static/favicon.ico?v=2" sizes="any">
-<link rel="shortcut icon" href="/static/favicon.ico?v=2" type="image/x-icon">
-
 <link rel="stylesheet" href="/static/css/index.css">
 <link rel="stylesheet" href="/static/css/theme.css">
 <script src="/static/js/theme.js" defer></script>
+<script src="/static/js/dashboard-common.js" defer></script>
+<script src="/static/js/index.js" defer></script>
 </head>
-
 <body>
-
 <div class="layout">
-
-<aside class="sidebar">
-
-    <div class="logo">
-        <img src="/static/softmarketing%20logo.png" alt="Softmarketing">
-        <span>Plataforma de Recrutamento</span>
-    </div>
-
-    <div class="menu-label">MENU PRINCIPAL</div>
-
-    <div class="nav-item active" data-section="inicio">
-        <span>▦</span><span>Visão geral</span>
-    </div>
-
-    <div class="nav-item" data-section="candidatos">
-        <span>♙</span><span>Candidatos</span>
-    </div>
-
-    <div class="nav-item" data-action="open-candidate-info">
-        <span>▣</span><span>Informações dos Candidatos</span>
-    </div>
-
-    <div class="nav-item" data-action="open-new-tab" data-url="/banco-de-talentos">
-        <span>★</span><span>Banco de Talentos</span>
-    </div>
-
-    <div class="nav-item" data-action="open-new-tab" data-url="/operacoes">
-        <span>▤</span><span>Operações</span>
-    </div>
-
-    <div class="nav-item" data-action="open-validation-sheet">
-        <span>✎</span><span>Ficha de Validação</span>
-    </div>
-
-    <div class="nav-item" data-action="open-candidate-modal">
-        <span>＋</span><span>Nova entrevista</span>
-    </div>
-
-    <div class="nav-item" data-section="agenda">
-        <span>▣</span><span>Agendamentos</span>
-    </div>
-
-    <div class="menu-label menu-label-spaced">
-        PÓS-APROVAÇÃO
-    </div>
-
-    <div class="nav-item" data-action="navigate" data-url="/acompanhamento">
-        <span>✓</span><span>Acompanhamento</span>
-    </div>
-
-    <div class="menu-label menu-label-spaced">
-        GESTÃO
-    </div>
-
-    <div class="nav-item" data-section="relatorios">
-    <span>📊</span>
-    <span>Relatórios</span>
-    </div>
-
-    <div class="menu-label menu-label-spaced">
-        INSTRUÇÕES
-    </div>
-
-    <div class="nav-item" data-action="navigate" data-url="/manual">
-        <span>📖</span><span>Manual do sistema</span>
-    </div>
-
-    <div class="menu-label menu-label-spaced">
-        SUPORTE
-    </div>
-
-    <div class="nav-item" data-action="navigate" data-url="/sac">
-        <span>✉</span><span>SAC / Suporte técnico</span>
-    </div>
-
-    <div class="sidebar-bottom">
-        <div class="nav-item" data-action="logout">
-            <span>↪</span><span>Sair do sistema</span>
+    <aside class="sidebar">
+        <div class="logo">
+            <img src="/static/softmarketing%20logo.png" alt="Softmarketing">
+            <span>Plataforma de Recrutamento</span>
         </div>
-    </div>
-
-</aside>
-
-<main class="main">
-
-    <header class="topbar">
-        <small>Recrutamento / Painel principal</small>
-
-        <div class="profile">
-            <div class="avatar" id="avatar">AD</div>
-            <div class="profile-info">
-                <strong id="nomeUsuario">Administrador</strong>
-                <small>Equipe de recrutamento</small>
-            </div>
+        <div class="menu-label">MENU PRINCIPAL</div>
+        <a class="nav-item active" href="/">
+            <span>▦</span><span>Visão geral</span>
+        </a>
+        <a class="nav-item" href="/candidatos">
+            <span>♙</span><span>Candidatos</span>
+        </a>
+        <a class="nav-item" href="/informacoes-candidatos" target="_blank" rel="noopener">
+            <span>▣</span><span>Informações dos Candidatos</span>
+        </a>
+        <a class="nav-item" href="/banco-de-talentos" target="_blank" rel="noopener">
+            <span>★</span><span>Banco de Talentos</span>
+        </a>
+        <a class="nav-item" href="/operacoes" target="_blank" rel="noopener">
+            <span>▤</span><span>Operações</span>
+        </a>
+        <a class="nav-item" href="/ficha-validacao" target="_blank" rel="noopener">
+            <span>✎</span><span>Ficha de Validação</span>
+        </a>
+        <a class="nav-item" href="/candidatos?novo=1">
+            <span>＋</span><span>Nova entrevista</span>
+        </a>
+        <a class="nav-item" href="/agenda">
+            <span>▣</span><span>Agendamentos</span>
+        </a>
+        <div class="menu-label menu-label-spaced">PÓS-APROVAÇÃO</div>
+        <a class="nav-item" href="/acompanhamento">
+            <span>✓</span><span>Acompanhamento</span>
+        </a>
+        <div class="menu-label menu-label-spaced">GESTÃO</div>
+        <a class="nav-item" href="/relatorios">
+            <span>📊</span><span>Relatórios</span>
+        </a>
+        <div class="menu-label menu-label-spaced">INSTRUÇÕES</div>
+        <a class="nav-item" href="/manual">
+            <span>📖</span><span>Manual do sistema</span>
+        </a>
+        <div class="menu-label menu-label-spaced">SUPORTE</div>
+        <a class="nav-item" href="/sac">
+            <span>✉</span><span>SAC / Suporte técnico</span>
+        </a>
+        <div class="sidebar-bottom">
+            <button type="button" class="nav-item logout-button" data-action="logout">
+                <span>↪</span><span>Sair do sistema</span>
+            </button>
         </div>
-    </header>
+    </aside>
 
-    <div class="content">
-
-        <section id="inicio">
-
-            <div class="heading">
-                <div>
-                    <h1>Visão geral</h1>
-                    <p>Acompanhe o desempenho do seu processo seletivo.</p>
-                </div>
-
-                <button class="primary" data-action="open-candidate-modal">
-                    + Nova entrevista
-                </button>
-            </div>
-
-            <div class="metrics">
-                <div class="metric">
-                    <div class="metric-top">
-                        <span class="metric-label">Total de candidatos</span>
-                        <div class="metric-icon">♙</div>
-                    </div>
-                    <h2 id="total">0</h2>
-                    <small>Cadastros no processo seletivo</small>
-                </div>
-
-                <div class="metric">
-                    <div class="metric-top">
-                        <span class="metric-label">Agendadas</span>
-                        <div class="metric-icon">▣</div>
-                    </div>
-                    <h2 id="agendados">0</h2>
-                    <small>Entrevistas pendentes</small>
-                </div>
-
-                <div class="metric">
-                    <div class="metric-top">
-                        <span class="metric-label">Aprovados</span>
-                        <div class="metric-icon">✓</div>
-                    </div>
-                    <h2 id="aprovados">0</h2>
-                    <small>Candidatos aprovados</small>
-                </div>
-
-                <div class="metric">
-                    <div class="metric-top">
-                        <span class="metric-label">Reprovados</span>
-                        <div class="metric-icon">✕</div>
-                    </div>
-                    <h2 id="reprovados">0</h2>
-                    <small>Candidatos reprovados</small>
-                </div>
-
-                <div class="metric">
-                    <div class="metric-top"><span class="metric-label">Candidatos do dia</span><div class="metric-icon">📅</div></div>
-                    <h2 id="totalDia">0</h2>
-                    <small>Entrevistas marcadas para hoje</small>
-                </div>
-                <div class="metric">
-                    <div class="metric-top"><span class="metric-label">Candidatos da semana</span><div class="metric-icon">▦</div></div>
-                    <h2 id="totalSemana">0</h2>
-                    <small>Por data da entrevista</small>
-                </div>
-                <div class="metric">
-                    <div class="metric-top"><span class="metric-label">Candidatos do mês</span><div class="metric-icon">▣</div></div>
-                    <h2 id="totalMes">0</h2>
-                    <small>Por data da entrevista</small>
+    <main class="main">
+        <header class="topbar">
+            <small>Recrutamento / Painel principal</small>
+            <div class="profile">
+                <div class="avatar" id="avatar">AD</div>
+                <div class="profile-info">
+                    <strong id="nomeUsuario">Administrador</strong>
+                    <small>Equipe de recrutamento</small>
                 </div>
             </div>
+        </header>
 
-            <div class="dashboard-grid">
+        <div class="content">
+            <section id="inicio">
+                <div class="heading">
+                    <div>
+                        <h1>Visão geral</h1>
+                        <p>Acompanhe o desempenho do seu processo seletivo.</p>
+                    </div>
+                    <a class="button-link primary" href="/candidatos?novo=1">+ Nova entrevista</a>
+                </div>
 
-                <div class="panel">
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Total de candidatos</span>
+                            <div class="metric-icon">♙</div>
+                        </div>
+                        <h2 id="total">0</h2>
+                        <small>Cadastros no processo seletivo</small>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Agendadas</span>
+                            <div class="metric-icon">▣</div>
+                        </div>
+                        <h2 id="agendados">0</h2>
+                        <small>Entrevistas pendentes</small>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Aprovados</span>
+                            <div class="metric-icon">✓</div>
+                        </div>
+                        <h2 id="aprovados">0</h2>
+                        <small>Candidatos aprovados</small>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-top">
+                            <span class="metric-label">Reprovados</span>
+                            <div class="metric-icon">✕</div>
+                        </div>
+                        <h2 id="reprovados">0</h2>
+                        <small>Candidatos reprovados</small>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-top"><span class="metric-label">Candidatos do dia</span><div class="metric-icon">📅</div></div>
+                        <h2 id="totalDia">0</h2>
+                        <small>Entrevistas marcadas para hoje</small>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-top"><span class="metric-label">Candidatos da semana</span><div class="metric-icon">▦</div></div>
+                        <h2 id="totalSemana">0</h2>
+                        <small>Por data da entrevista</small>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-top"><span class="metric-label">Candidatos do mês</span><div class="metric-icon">▣</div></div>
+                        <h2 id="totalMes">0</h2>
+                        <small>Por data da entrevista</small>
+                    </div>
+                </div>
+
+                <div class="panel movement-panel">
                     <div class="panel-title">
                         <h3>Movimentação de candidatos</h3>
                         <span>Últimos 6 meses</span>
                     </div>
-
                     <div class="chart">
                         <div class="bar-group" data-month-offset="5"><div class="bar"></div><small></small></div>
                         <div class="bar-group" data-month-offset="4"><div class="bar"></div><small></small></div>
@@ -197,307 +151,18 @@
                         <div class="bar-group" data-month-offset="1"><div class="bar"></div><small></small></div>
                         <div class="bar-group" data-month-offset="0"><div class="bar active"></div><small></small></div>
                     </div>
-
                     <div class="legend">
                         <span><i class="dot"></i>Mês atual</span>
                         <span><i class="dot light"></i>Meses anteriores</span>
                     </div>
                 </div>
-
-                <div class="panel">
-                    <div class="panel-title">
-                        <h3>Resultados do processo</h3>
-                        <span>Dados atuais</span>
-                    </div>
-
-                    <div class="funnel">
-
-                        <div>
-                            <div class="funnel-item"><span>Aprovados</span><strong id="funilAprovados">0</strong></div>
-                            <div class="track"><div class="fill" id="barraAprovados"></div></div>
-                        </div>
-
-                        <div>
-                            <div class="funnel-item"><span>Reprovados</span><strong id="funilReprovados">0</strong></div>
-                            <div class="track"><div class="fill fill-reprovados" id="barraReprovados"></div></div>
-                        </div>
-
-                        <div>
-                            <div class="funnel-item"><span>Desistentes</span><strong id="funilDesistentes">0</strong></div>
-                            <div class="track"><div class="fill fill-desistentes" id="barraDesistentes"></div></div>
-                        </div>
-
-                        <div>
-                            <div class="funnel-item"><span>Agendados</span><strong id="funilAgendados">0</strong></div>
-                            <div class="track"><div class="fill fill-agendados" id="barraAgendados"></div></div>
-                        </div>
-
-                    </div>
-                </div>
-
+            </section>
+            <div class="footer">
+                Plataforma Softmarketing © 2026 — Plataforma de Gestão de Recrutamento<br>
+                Desenvolvido por <a href="https://www.linkedin.com/in/felipe-do-carmo-ribeiro-15491a306/" target="_blank" rel="noopener">Felipe do Carmo Ribeiro</a>
             </div>
-
-        </section>
-
-        <section class="panel candidates" id="candidatos">
-
-            <div class="panel-title">
-                <h3>Últimos candidatos</h3>
-                <span id="quantidade">0 registros</span>
-            </div>
-
-            <div class="toolbar">
-                <input type="search" id="pesquisa"
-                    placeholder="Pesquisar candidato...">
-
-                <select id="filtro">
-                    <option value="">Todos os status</option>
-                    <option>Agendado</option>
-                    <option>Aprovado</option>
-                    <option>Reprovado</option>
-                    <option>Desistiu</option>
-                    <option>Não compareceu</option>
-                    <option>Declinou</option>
-                    <option>Banco de Talentos</option>
-                </select>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>CANDIDATO</th>
-                            <th>VAGA</th>
-                            <th>DATA</th>
-                            <th>RECRUTADOR</th>
-                            <th>STATUS</th>
-                            <th>AÇÕES</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lista"></tbody>
-                </table>
-            </div>
-
-        </section>
-
-        <section class="panel candidates" id="agenda">
-
-            <div class="panel-title">
-                <h3>Minha agenda</h3>
-                <span id="agendaResponsavel">Entrevistas do recrutador</span>
-            </div>
-
-            <div class="recrutadores-box">
-                <div class="recrutadores-topo">
-                    <strong>Lista de recrutadores</strong>
-                    <span class="recrutadores-caption">Contas aprovadas para usar nos filtros da agenda</span>
-                    <button type="button" data-action="register-recruiter">Cadastrar recrutador</button>
-                </div>
-                <div id="listaRecrutadores" class="recrutadores-lista"></div>
-                <div id="aprovacoes" hidden>
-                    <strong>Cadastros aguardando aprovação</strong>
-                    <button type="button" data-action="refresh-approvals">Atualizar</button>
-                    <div id="listaAprovacoes" class="recrutadores-lista"></div>
-                </div>
-            </div>
-
-            <div class="agenda-toolbar">
-                <div class="agenda-nav">
-                    <button type="button" data-action="move-agenda" data-offset="-1" aria-label="Período anterior">‹</button>
-                    <span class="agenda-periodo" id="agendaPeriodo"></span>
-                    <button type="button" data-action="move-agenda" data-offset="1" aria-label="Próximo período">›</button>
-                    <button type="button" data-action="agenda-today">Hoje</button>
-                </div>
-                <input type="date" id="agendaData" aria-label="Selecionar data">
-                <select id="agendaRecrutador" aria-label="Filtrar recrutador">
-                    <option value="">Todos os recrutadores</option>
-                    <option value="Emerson">Emerson</option>
-                    <option value="João">João</option>
-                    <option value="Ketlin">Ketlin</option>
-                </select>
-
-                <div class="agenda-mode">
-                    <button type="button" id="modoDia" class="active" data-action="agenda-mode" data-mode="dia">Dia</button>
-                    <button type="button" id="modoSemana" data-action="agenda-mode" data-mode="semana">Semana</button>
-                </div>
-            </div>
-
-            <div class="agenda-resumo">
-                <div class="agenda-resumo-card"><small>Entrevistas no período</small><strong id="agendaTotal">0</strong></div>
-                <div class="agenda-resumo-card"><small>Próxima entrevista</small><strong id="agendaProxima">—</strong></div>
-                <div class="agenda-resumo-card"><small>Recrutador selecionado</small><strong id="agendaNomeRecrutador" class="agenda-selected-recruiter">Todos</strong></div>
-            </div>
-
-            <div id="listaAgenda" class="agenda-lista"></div>
-
-        </section>
-
-    </div>
-
-<section id="relatorios" class="section">
-
-    <h2>Relatórios de Recrutamento</h2>
-    <p>Consulte os resultados do processo seletivo.</p>
-
-    <div class="relatorio-filtros">
-        <div>
-            <label>Data inicial</label>
-            <input type="date" id="relatorioInicio">
         </div>
-
-        <div>
-            <label>Data final</label>
-            <input type="date" id="relatorioFim">
-        </div>
-
-        <div>
-            <label>Recrutador</label>
-            <select id="relatorioRecrutador">
-                <option value="">Todos</option>
-            </select>
-        </div>
-
-        <div>
-            <label>Status</label>
-            <select id="relatorioStatus">
-                <option value="">Todos</option>
-                <option value="Agendado">Agendado</option>
-                <option value="Aprovado">Aprovado</option>
-                <option value="Reprovado">Reprovado</option>
-                <option value="Desistiu">Desistiu</option>
-                <option value="Não compareceu">Não compareceu</option>
-                <option value="Declinou">Declinou</option>
-                <option value="Banco de Talentos">Banco de Talentos</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="relatorio-acoes">
-        <button type="button" data-action="generate-report">
-            Gerar relatório
-        </button>
-
-        <button type="button" data-action="download-report">
-            Baixar PDF
-        </button>
-    </div>
-
-    <div id="resultadoRelatorio">
-
-        <h3>Resumo do período</h3>
-
-        <div class="relatorio-resumo">
-            <div class="relatorio-card"><strong id="relTotal">0</strong><span>Total de candidatos</span></div>
-            <div class="relatorio-card"><strong id="relAprovados">0</strong><span>Aprovados</span></div>
-            <div class="relatorio-card"><strong id="relReprovados">0</strong><span>Reprovados</span></div>
-            <div class="relatorio-card"><strong id="relAgendados">0</strong><span>Agendados</span></div>
-            <div class="relatorio-card"><strong id="relDesistiu">0</strong><span>Desistências</span></div>
-            <div class="relatorio-card"><strong id="relFaltas">0</strong><span>Não compareceram</span></div>
-        </div>
-
-        <h3>Lista de candidatos</h3>
-
-        <div class="tabela-relatorio">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Candidato</th>
-                        <th>Vaga</th>
-                        <th>Data</th>
-                        <th>Horário</th>
-                        <th>Recrutador</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody id="tabelaRelatorio">
-                    <tr>
-                        <td colspan="6">Selecione os filtros e gere o relatório.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-    </div>
-</section>
-
-  <div class="footer">
-            Plataforma Softmarketing © 2026 — Plataforma de Gestão de Recrutamento <br>
-            Desenvolvido por <a href="https://www.linkedin.com/in/felipe-do-carmo-ribeiro-15491a306/" target="_blank">Felipe do Carmo Ribeiro</a>
-        </div>
-</main>
+    </main>
 </div>
-
-<!-- Modal de cadastro -->
-
-<div class="modal" id="modal">
-    <div class="modal-box">
-
-        <h3 id="tituloFormulario">Cadastrar entrevista</h3>
-
-        <form id="form">
-            <input id="candidateId" type="hidden">
-
-            <label>Nome do candidato</label>
-            <input id="nome" required placeholder="Nome completo">
-
-            <label>E-mail</label>
-            <input id="email" type="email" placeholder="email@exemplo.com">
-
-            <label>Telefone</label>
-            <input id="telefone" type="tel" placeholder="00000-0000">
-
-            <label>CPF *</label>
-            <input id="cpf" type="text" placeholder="000.000.000-00" required>
-
-            <label>Endereço</label>
-            <input id="endereco" type="text" placeholder="Rua, número, bairro e cidade">
-
-            <label>Data de nascimento</label>
-            <input id="nascimento" type="date">
-
-            <label>Observações</label>
-            <input id="observacoes" type="text" placeholder="Informações adicionais sobre o candidato">
-
-            <label>Operações</label>
-            <select id="operacoes" multiple size="5" aria-label="Operações do candidato"></select>
-            <small class="operation-hint">Selecione uma operação.</small>
-
-            <label>Data da entrevista</label>
-            <input id="data" type="date" required>
-
-            <label>Horário</label>
-            <input id="horario" type="time" required>
-
-            <label>Recrutador</label>
-            <select id="recrutador" required>
-                <option value="">Selecione um recrutador</option>
-                <option value="Emerson">Emerson</option>
-                <option value="João">João</option>
-                <option value="Ketlin">Ketlin</option>
-            </select>
-
-            <label>Status</label>
-            <select id="status">
-                <option>Agendado</option>
-                <option>Aprovado</option>
-                <option>Reprovado</option>
-                <option>Desistiu</option>
-                <option>Não compareceu</option>
-                <option>Declinou</option>
-                <option>Banco de Talentos</option>
-            </select>
-
-            <div class="modal-actions">
-                <button type="submit" class="primary">Salvar</button>
-                <button type="button" data-action="close-candidate-modal">Cancelar</button>
-            </div>
-
-        </form>
-    </div>
-</div>
-
-<script src="/static/js/index.js" defer></script>
-
 </body>
 </html>

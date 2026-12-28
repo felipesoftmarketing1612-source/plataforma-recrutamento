@@ -11,6 +11,21 @@ def home_page():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@api.get("/candidatos", include_in_schema=False)
+def candidates_page():
+    return FileResponse(STATIC_DIR / "candidatos.html")
+
+
+@api.get("/agenda", include_in_schema=False)
+def agenda_page():
+    return FileResponse(STATIC_DIR / "agenda.html")
+
+
+@api.get("/relatorios", include_in_schema=False)
+def reports_page():
+    return FileResponse(STATIC_DIR / "relatorios.html")
+
+
 @api.get("/login", include_in_schema=False)
 def login_page():
     return FileResponse(STATIC_DIR / "login.html")

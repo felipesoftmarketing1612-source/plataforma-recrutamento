@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios | Plataforma de Recrutamento</title>
+<link rel="icon" href="/static/favicon.ico?v=2" sizes="any">
+<link rel="stylesheet" href="/static/css/index.css">
+<link rel="stylesheet" href="/static/css/theme.css">
+<script src="/static/js/theme.js" defer></script>
+<script src="/static/js/dashboard-common.js" defer></script>
+<script src="/static/js/relatorios.js" defer></script>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo"><img src="/static/softmarketing%20logo.png" alt="Softmarketing"><span>Plataforma de Recrutamento</span></div>
+        <div class="menu-label">MENU PRINCIPAL</div>
+        <a class="nav-item" href="/"><span>▦</span><span>Visão geral</span></a>
+        <a class="nav-item" href="/candidatos"><span>♙</span><span>Candidatos</span></a>
+        <a class="nav-item" href="/informacoes-candidatos" target="_blank" rel="noopener"><span>▣</span><span>Informações dos Candidatos</span></a>
+        <a class="nav-item" href="/banco-de-talentos" target="_blank" rel="noopener"><span>★</span><span>Banco de Talentos</span></a>
+        <a class="nav-item" href="/operacoes" target="_blank" rel="noopener"><span>▤</span><span>Operações</span></a>
+        <a class="nav-item" href="/ficha-validacao" target="_blank" rel="noopener"><span>✎</span><span>Ficha de Validação</span></a>
+        <a class="nav-item" href="/candidatos?novo=1"><span>＋</span><span>Nova entrevista</span></a>
+        <a class="nav-item" href="/agenda"><span>▣</span><span>Agendamentos</span></a>
+        <div class="menu-label menu-label-spaced">PÓS-APROVAÇÃO</div>
+        <a class="nav-item" href="/acompanhamento"><span>✓</span><span>Acompanhamento</span></a>
+        <div class="menu-label menu-label-spaced">GESTÃO</div>
+        <a class="nav-item active" href="/relatorios"><span>📊</span><span>Relatórios</span></a>
+        <div class="menu-label menu-label-spaced">INSTRUÇÕES</div>
+        <a class="nav-item" href="/manual"><span>📖</span><span>Manual do sistema</span></a>
+        <div class="menu-label menu-label-spaced">SUPORTE</div>
+        <a class="nav-item" href="/sac"><span>✉</span><span>SAC / Suporte técnico</span></a>
+        <div class="sidebar-bottom">
+            <button type="button" class="nav-item logout-button" data-action="logout"><span>↪</span><span>Sair do sistema</span></button>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <small>Recrutamento / Relatórios</small>
+            <div class="profile">
+                <div class="avatar" id="avatar">AD</div>
+                <div class="profile-info"><strong id="nomeUsuario">Administrador</strong><small>Equipe de recrutamento</small></div>
+            </div>
+        </header>
+        <div class="content">
+            <section id="relatorios" class="section">
+                <h1>Relatórios de Recrutamento</h1>
+                <p>Consulte os resultados do processo seletivo.</p>
+                <div class="relatorio-filtros">
+                    <div><label for="relatorioInicio">Data inicial</label><input type="date" id="relatorioInicio"></div>
+                    <div><label for="relatorioFim">Data final</label><input type="date" id="relatorioFim"></div>
+                    <div><label for="relatorioRecrutador">Recrutador</label><select id="relatorioRecrutador"><option value="">Todos</option></select></div>
+                    <div>
+                        <label for="relatorioStatus">Status</label>
+                        <select id="relatorioStatus">
+                            <option value="">Todos</option><option value="Agendado">Agendado</option>
+                            <option value="Aprovado">Aprovado</option><option value="Reprovado">Reprovado</option>
+                            <option value="Desistiu">Desistiu</option><option value="Não compareceu">Não compareceu</option>
+                            <option value="Declinou">Declinou</option><option value="Banco de Talentos">Banco de Talentos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="relatorio-acoes">
+                    <button type="button" data-action="generate-report">Gerar relatório</button>
+                    <button type="button" data-action="download-report">Baixar PDF</button>
+                </div>
+                <div id="resultadoRelatorio">
+                    <h2>Resumo do período</h2>
+                    <div class="relatorio-resumo">
+                        <div class="relatorio-card"><strong id="relTotal">0</strong><span>Total de candidatos</span></div>
+                        <div class="relatorio-card"><strong id="relAprovados">0</strong><span>Aprovados</span></div>
+                        <div class="relatorio-card"><strong id="relReprovados">0</strong><span>Reprovados</span></div>
+                        <div class="relatorio-card"><strong id="relAgendados">0</strong><span>Agendados</span></div>
+                        <div class="relatorio-card"><strong id="relDesistiu">0</strong><span>Desistências</span></div>
+                        <div class="relatorio-card"><strong id="relFaltas">0</strong><span>Não compareceram</span></div>
+                    </div>
+                    <h2>Lista de candidatos</h2>
+                    <div class="tabela-relatorio">
+                        <table>
+                            <thead><tr><th>Candidato</th><th>Vaga</th><th>Data</th><th>Horário</th><th>Recrutador</th><th>Status</th></tr></thead>
+                            <tbody id="tabelaRelatorio"><tr><td colspan="6">Selecione os filtros e gere o relatório.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <div class="footer">Plataforma Softmarketing © 2026 — Plataforma de Gestão de Recrutamento</div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
