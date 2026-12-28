@@ -174,9 +174,9 @@ html[data-theme="dark"] a{
 .theme-toggle:hover{filter:brightness(.95)}
 .theme-toggle-floating{position:fixed;top:18px;right:18px;z-index:1000}
 html[data-theme="dark"] .theme-toggle{
-  background:#263449!important;
-  border-color:#475569!important;
-  color:#f8fafc!important;
+  background:transparent!important;
+  border-color:#fff!important;
+  color:#fff!important;
 }
 @media print{
   .theme-toggle{display:none!important}
