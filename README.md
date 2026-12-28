@@ -14,3 +14,7 @@ clean code quando estiver terminando de aplicar as funçoes principais do projet
 - `app/services.py` contém regras compartilhadas dos candidatos e acompanhamentos.
 - `static/*.html` contém a estrutura das páginas; os estilos ficam em `static/css/` e os scripts em `static/js/`.
 - `operations.py` mantém a lista de operações usada pelo recrutamento.
+
+## Deploy no Railway
+
+O comando de inicialização do Railpack está definido em `railpack.json` e usa a porta fornecida pela Railway. Para o healthcheck, use `/health` ou `/api/health`; ambos confirmam a conexão com o banco.
