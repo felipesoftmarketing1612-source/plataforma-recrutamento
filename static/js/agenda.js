@@ -1,5 +1,5 @@
 const app = window.RecruitmentApp;
-let agendaModo = "dia";
+let agendaModo = "semana";
 let agendaDataAtual = new Date();
 agendaDataAtual.setHours(0, 0, 0, 0);
 
@@ -88,7 +88,11 @@ function renderAgenda() {
     if (!scheduled.length) {
         const empty = document.createElement("div");
         empty.className = "agenda-vazio";
-        empty.textContent = "Nenhuma entrevista agendada neste período.";
+        const periodLabel = agendaModo === "dia" ? "neste dia" : "nesta semana";
+        empty.textContent = app.state.candidatos.length
+            ? `Nenhuma entrevista com status "Agendado" ${periodLabel}. ` +
+                `${app.state.candidatos.length} candidato(s) carregado(s); confira a data e o status.`
+            : "Nenhum candidato foi retornado pelo banco de dados.";
         container.appendChild(empty);
         return;
     }
