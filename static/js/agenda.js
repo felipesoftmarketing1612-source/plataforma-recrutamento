@@ -11,6 +11,14 @@ function inicioSemana(data) {
     return inicio;
 }
 
+function inicioMes(data) {
+    return new Date(data.getFullYear(), data.getMonth(), 1);
+}
+
+function fimMes(data) {
+    return new Date(data.getFullYear(), data.getMonth() + 1, 0);
+}
+
 function renderRecruiters() {
     const select = document.getElementById("agendaRecrutador");
     const previous = select.value;
@@ -50,9 +58,15 @@ function renderRecruiters() {
 function renderAgenda() {
     const container = document.getElementById("listaAgenda");
     const recruiter = document.getElementById("agendaRecrutador").value;
-    const start = agendaModo === "semana" ? inicioSemana(agendaDataAtual) : new Date(agendaDataAtual);
-    const end = new Date(start);
-    end.setDate(end.getDate() + (agendaModo === "semana" ? 6 : 0));
+    const start = agendaModo === "semana"
+        ? inicioSemana(agendaDataAtual)
+        : agendaModo === "mes"
+            ? inicioMes(agendaDataAtual)
+            : new Date(agendaDataAtual);
+    const end = agendaModo === "mes" ? fimMes(agendaDataAtual) : new Date(start);
+    if (agendaModo !== "mes") {
+        end.setDate(end.getDate() + (agendaModo === "semana" ? 6 : 0));
+    }
     end.setHours(23, 59, 59, 999);
 
     const startDate = app.dataISO(start);
@@ -70,8 +84,10 @@ function renderAgenda() {
         ? agendaDataAtual.toLocaleDateString("pt-BR", {
             weekday: "long", day: "2-digit", month: "long", year: "numeric"
         })
-        : `${start.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})} a ` +
-            end.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric"});
+        : agendaModo === "mes"
+            ? start.toLocaleDateString("pt-BR", {month: "long", year: "numeric"})
+            : `${start.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"})} a ` +
+                end.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric"});
     document.getElementById("agendaPeriodo").textContent = period;
     document.getElementById("agendaTotal").textContent = scheduled.length;
     document.getElementById("agendaNomeRecrutador").textContent = recruiter || "Todos";
@@ -88,7 +104,9 @@ function renderAgenda() {
     if (!scheduled.length) {
         const empty = document.createElement("div");
         empty.className = "agenda-vazio";
-        const periodLabel = agendaModo === "dia" ? "neste dia" : "nesta semana";
+        const periodLabel = agendaModo === "dia"
+            ? "neste dia"
+            : agendaModo === "mes" ? "neste mês" : "nesta semana";
         empty.textContent = app.state.candidatos.length
             ? `Nenhuma entrevista com status "Agendado" ${periodLabel}. ` +
                 `${app.state.candidatos.length} candidato(s) carregado(s); confira a data e o status.`
@@ -99,7 +117,7 @@ function renderAgenda() {
 
     let renderedDate = "";
     scheduled.forEach(candidate => {
-        if (agendaModo === "semana" && candidate.data !== renderedDate) {
+        if (agendaModo !== "dia" && candidate.data !== renderedDate) {
             renderedDate = candidate.data;
             const title = document.createElement("div");
             title.className = "agenda-dia-titulo";
@@ -128,9 +146,20 @@ function renderAgenda() {
 }
 
 function moveAgenda(offset) {
-    agendaDataAtual.setDate(
-        agendaDataAtual.getDate() + offset * (agendaModo === "dia" ? 1 : 7)
-    );
+    if (agendaModo === "dia") {
+        agendaDataAtual.setDate(agendaDataAtual.getDate() + offset);
+    } else if (agendaModo === "semana") {
+        agendaDataAtual.setDate(agendaDataAtual.getDate() + 7 * offset);
+    } else {
+        const day = agendaDataAtual.getDate();
+        const nextMonth = new Date(
+            agendaDataAtual.getFullYear(),
+            agendaDataAtual.getMonth() + offset,
+            1
+        );
+        nextMonth.setDate(Math.min(day, fimMes(nextMonth).getDate()));
+        agendaDataAtual = nextMonth;
+    }
     renderAgenda();
 }
 
@@ -199,6 +228,7 @@ document.querySelectorAll('[data-action="agenda-mode"]').forEach(button => {
         agendaModo = button.dataset.mode;
         document.getElementById("modoDia").classList.toggle("active", agendaModo === "dia");
         document.getElementById("modoSemana").classList.toggle("active", agendaModo === "semana");
+        document.getElementById("modoMes").classList.toggle("active", agendaModo === "mes");
         renderAgenda();
     });
 });
