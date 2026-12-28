@@ -45,17 +45,38 @@ function inicioSemana(data) {
     return inicio;
 }
 
+function inicioMes(data) {
+    return new Date(data.getFullYear(), data.getMonth(), 1);
+}
+
+function fimMes(data) {
+    return new Date(data.getFullYear(), data.getMonth() + 1, 0);
+}
+
 function alterarModoAcompanhamento(modo) {
     acompanhamentoModo = modo;
     document.getElementById("acompanhamentoModoDia").classList.toggle("active", modo === "dia");
     document.getElementById("acompanhamentoModoSemana").classList.toggle("active", modo === "semana");
+    document.getElementById("acompanhamentoModoMes").classList.toggle("active", modo === "mes");
     atualizarAgendaAcompanhamento();
 }
 
 function moverAcompanhamento(direcao) {
-    acompanhamentoDataAtual.setDate(
-        acompanhamentoDataAtual.getDate() + (acompanhamentoModo === "dia" ? direcao : 7 * direcao)
-    );
+    if (acompanhamentoModo === "dia") {
+        acompanhamentoDataAtual.setDate(acompanhamentoDataAtual.getDate() + direcao);
+    } else if (acompanhamentoModo === "semana") {
+        acompanhamentoDataAtual.setDate(acompanhamentoDataAtual.getDate() + 7 * direcao);
+    } else {
+        const dia = acompanhamentoDataAtual.getDate();
+        const proximoMes = new Date(
+            acompanhamentoDataAtual.getFullYear(),
+            acompanhamentoDataAtual.getMonth() + direcao,
+            1
+        );
+        const ultimoDia = fimMes(proximoMes).getDate();
+        proximoMes.setDate(Math.min(dia, ultimoDia));
+        acompanhamentoDataAtual = proximoMes;
+    }
     atualizarAgendaAcompanhamento();
 }
 
@@ -71,9 +92,15 @@ function atualizarAgendaAcompanhamento() {
 
     const inicio = acompanhamentoModo === "semana"
         ? inicioSemana(acompanhamentoDataAtual)
-        : new Date(acompanhamentoDataAtual);
-    const fim = new Date(inicio);
-    fim.setDate(fim.getDate() + (acompanhamentoModo === "semana" ? 6 : 0));
+        : acompanhamentoModo === "mes"
+            ? inicioMes(acompanhamentoDataAtual)
+            : new Date(acompanhamentoDataAtual);
+    const fim = acompanhamentoModo === "mes"
+        ? fimMes(acompanhamentoDataAtual)
+        : new Date(inicio);
+    if (acompanhamentoModo !== "mes") {
+        fim.setDate(fim.getDate() + (acompanhamentoModo === "semana" ? 6 : 0));
+    }
     const dataInicio = dataISO(inicio);
     const dataFim = dataISO(fim);
     const eventos = [];
@@ -105,7 +132,9 @@ function atualizarAgendaAcompanhamento() {
         ? acompanhamentoDataAtual.toLocaleDateString("pt-BR", {
             weekday:"long", day:"2-digit", month:"long", year:"numeric"
         })
-        : `${inicio.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"})} a ${fim.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit", year:"numeric"})}`;
+        : acompanhamentoModo === "mes"
+            ? inicio.toLocaleDateString("pt-BR", {month:"long", year:"numeric"})
+            : `${inicio.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"})} a ${fim.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit", year:"numeric"})}`;
 
     document.getElementById("acompanhamentoPeriodo").textContent = periodo;
     document.getElementById("acompanhamentoData").value = dataISO(acompanhamentoDataAtual);
@@ -122,7 +151,7 @@ function atualizarAgendaAcompanhamento() {
 
     let dataRenderizada = "";
     filtrados.forEach(evento => {
-        if (acompanhamentoModo === "semana" && evento.data !== dataRenderizada) {
+        if (acompanhamentoModo !== "dia" && evento.data !== dataRenderizada) {
             dataRenderizada = evento.data;
             const titulo = document.createElement("div");
             titulo.className = "agenda-dia-titulo";
