@@ -177,6 +177,10 @@ html[data-theme="dark"] button.s{
 html[data-theme="dark"] a{
   color:#93c5fd;
 }
+button:not(.theme-toggle){
+  padding:8px 11px;
+  font-size:13px;
+}
 .theme-toggle{
   display:inline-grid!important;
   place-items:center;
