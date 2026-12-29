@@ -205,30 +205,32 @@ async function updateReport() {
     reportGenerated = true;
 }
 
-function createReportBarChart(title, description, items, total) {
-    const labelWidth = 155;
-    const barWidth = 360;
-    const rowHeight = 29;
-    const top = 8;
-    const height = top + items.length * rowHeight + 8;
+function createReportColumnChart(title, description, items, total) {
+    const svgWidth = 700;
+    const plotTop = 14;
+    const plotHeight = 62;
+    const slotWidth = svgWidth / items.length;
+    const barWidth = Math.min(32, slotWidth * 0.4);
+    const height = 122;
     const maxValue = Math.max(0, ...items.map(item => item.value));
     const bars = items.map((item, index) => {
-        const y = top + index * rowHeight;
-        const width = maxValue ? item.value / maxValue * barWidth : 0;
+        const center = slotWidth * (index + 0.5);
+        const barHeight = maxValue ? item.value / maxValue * plotHeight : 0;
+        const barY = plotTop + plotHeight - barHeight;
         const percentage = total ? Math.round(item.value / total * 100) : 0;
         return `<g>
-            <circle cx="6" cy="${y + 8}" r="4" fill="${item.color}"></circle>
-            <text x="18" y="${y + 12}" class="chart-label">${item.label}</text>
-            <rect x="${labelWidth}" y="${y}" width="${barWidth}" height="15" rx="7.5" class="chart-track"></rect>
-            <rect x="${labelWidth}" y="${y}" width="${width}" height="15" rx="7.5" fill="${item.color}"></rect>
-            <text x="${labelWidth + barWidth + 12}" y="${y + 12}" class="chart-value">${item.value} · ${percentage}%</text>
+            <rect x="${center - barWidth / 2}" y="${plotTop}" width="${barWidth}" height="${plotHeight}" rx="7" class="chart-track"></rect>
+            <rect x="${center - barWidth / 2}" y="${barY}" width="${barWidth}" height="${barHeight}" rx="7" fill="${item.color}"></rect>
+            <text x="${center}" y="${Math.max(9, barY - 5)}" text-anchor="middle" class="chart-value">${item.value}</text>
+            <text x="${center}" y="${plotTop + plotHeight + 16}" text-anchor="middle" class="chart-label">${item.label}</text>
+            <text x="${center}" y="${plotTop + plotHeight + 30}" text-anchor="middle" class="chart-percent">${percentage}%</text>
         </g>`;
     }).join("");
 
     return `<section class="relatorio-grafico">
         <h3>${title}</h3>
         <p>${description}</p>
-        <svg viewBox="0 0 700 ${height}" role="img" aria-label="${title}">${bars}</svg>
+        <svg viewBox="0 0 ${svgWidth} ${height}" role="img" aria-label="${title}">${bars}</svg>
     </section>`;
 }
 
@@ -263,13 +265,13 @@ function createReportCharts() {
     const vacancyTotal = openVacancies + closedVacancies;
 
     return [
-        createReportBarChart(
+        createReportColumnChart(
             "Candidatos por status",
             `${candidateTotal} candidato${candidateTotal === 1 ? "" : "s"} no período e filtros selecionados`,
             candidateItems,
             candidateTotal
         ),
-        createReportBarChart(
+        createReportColumnChart(
             "Vagas abertas e fechadas",
             `${vacancyTotal} vaga${vacancyTotal === 1 ? "" : "s"} no período selecionado`,
             vacancyItems,

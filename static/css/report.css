@@ -1,6 +1,7 @@
 .relatorio-pdf-document{font-family:Arial,sans-serif;color:#1e293b;background:#fff}
 .relatorio-pdf-document h1{margin:0 0 12px;color:#0f172a;font-size:22px}
-.relatorio-pdf-document h2,.relatorio-pdf-document h3{margin:0 0 12px}
+.relatorio-pdf-document h2,.relatorio-pdf-document h3{margin:0 0 12px;color:#0f172a}
+.relatorio-pdf-document p{color:#475569}
 .relatorio-pdf-document .periodo{font-size:12px;margin-bottom:22px}
 .relatorio-pdf-document .relatorio-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}
 .relatorio-pdf-document .relatorio-card{border:1px solid #ddd;border-radius:7px;padding:12px}
@@ -17,4 +18,13 @@
 .relatorio-pdf-document .relatorio-grafico text{font-family:Arial,sans-serif;font-size:10px;fill:#334155}
 .relatorio-pdf-document .relatorio-grafico .chart-label{font-weight:600}
 .relatorio-pdf-document .relatorio-grafico .chart-value{font-size:9px;font-weight:700;fill:#0f172a}
+.relatorio-pdf-document .relatorio-grafico .chart-percent{font-size:8px;fill:#64748b}
 .relatorio-pdf-document .relatorio-grafico .chart-track{fill:#f1f5f9}
+html[data-theme="dark"] .relatorio-pdf-document h1,
+html[data-theme="dark"] .relatorio-pdf-document h2,
+html[data-theme="dark"] .relatorio-pdf-document h3{color:#0f172a!important}
+html[data-theme="dark"] .relatorio-pdf-document p{color:#475569!important}
+html[data-theme="dark"] .relatorio-pdf-document .relatorio-grafico p{color:#64748b!important}
+html[data-theme="dark"] .relatorio-pdf-document .relatorio-card{background-color:#fff!important;border-color:#e5e7eb!important;color:#1e293b!important}
+html[data-theme="dark"] .relatorio-pdf-document .relatorio-card strong{color:#2563eb!important}
+html[data-theme="dark"] .relatorio-pdf-document .relatorio-card span{color:#64748b!important}
