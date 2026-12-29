@@ -9,5 +9,5 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://app:app@localhost:5432/re
 DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1).replace(
     "postgresql://", "postgresql+psycopg://", 1
 )
-JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)  # Set JWT_SECRET in production.
+JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
 TOKEN_HOURS = 12
