@@ -94,30 +94,50 @@ function renderVacancyReport(openings, start, end) {
     vacancyRows.sort((a, b) =>
         (a.opened + a.operation + a.jobTitle).localeCompare(b.opened + b.operation + b.jobTitle)
     );
-    const vacancyTable = document.getElementById("tabelaVagasRelatorio");
-    vacancyTable.replaceChildren();
-    if (!vacancyRows.length) {
-        const row = vacancyTable.insertRow();
+    const openVacancies = vacancyRows.filter(vacancy => !vacancy.closed);
+    const closedVacancies = vacancyRows.filter(vacancy => vacancy.closed);
+    document.getElementById("relVagasAbertasQuantidade").textContent = openVacancies.length;
+    document.getElementById("relVagasFechadasQuantidade").textContent = closedVacancies.length;
+    renderVacancyRows(
+        "tabelaVagasAbertasRelatorio",
+        openVacancies,
+        "Nenhuma vaga aberta encontrada para o período selecionado.",
+        5
+    );
+    renderVacancyRows(
+        "tabelaVagasFechadasRelatorio",
+        closedVacancies,
+        "Nenhuma vaga fechada encontrada para o período selecionado.",
+        6
+    );
+}
+
+function renderVacancyRows(tableId, vacancies, emptyMessage, columnCount) {
+    const table = document.getElementById(tableId);
+    table.replaceChildren();
+    if (!vacancies.length) {
+        const row = table.insertRow();
         const cell = row.insertCell();
-        cell.colSpan = 7;
-        cell.textContent = "Nenhuma vaga encontrada para o período selecionado.";
-    } else {
-        vacancyRows.forEach(item => {
-            const row = vacancyTable.insertRow();
-            [
-                item.operation,
-                item.jobTitle,
-                item.shift,
-                app.formatarData(item.opened),
-                item.closed ? app.formatarData(item.closed) : "—",
-                item.duration,
-                item.status
-            ].forEach(value => {
-                const cell = row.insertCell();
-                cell.textContent = value;
-            });
-        });
+        cell.colSpan = columnCount;
+        cell.textContent = emptyMessage;
+        return;
     }
+
+    vacancies.forEach(vacancy => {
+        const row = table.insertRow();
+        const values = [
+            vacancy.operation,
+            vacancy.jobTitle,
+            vacancy.shift,
+            app.formatarData(vacancy.opened)
+        ];
+        if (vacancy.closed) values.push(app.formatarData(vacancy.closed));
+        values.push(vacancy.duration);
+        values.forEach(value => {
+            const cell = row.insertCell();
+            cell.textContent = value;
+        });
+    });
 }
 
 async function updateReport() {
