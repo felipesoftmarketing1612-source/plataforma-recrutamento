@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atendimento Snypto | Plataforma de Recrutamento</title>
+<link rel="icon" href="/static/favicon.ico?v=2" sizes="any">
+<link rel="stylesheet" href="/static/css/snypto.css">
+<link rel="stylesheet" href="/static/css/theme.css">
+<script src="/static/js/theme.js" defer></script>
+<script src="/static/js/snypto.js" defer></script>
+</head>
+<body>
+<div class="snypto-page">
+    <header class="snypto-topbar">
+        <a class="back-link" href="/">← Voltar ao painel</a>
+        <div class="topbar-actions">
+            <span class="demo-badge"><span></span> Prévia — API não conectada</span>
+            <a class="docs-link" href="https://app.snypto.com/hc/snypto/articles/1722346098-how-to-create-an-api-channel-inbox" target="_blank" rel="noopener">Ver guia do Snypto ↗</a>
+        </div>
+    </header>
+
+    <main class="snypto-content">
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">INTEGRAÇÃO DE ATENDIMENTO</p>
+                <h1>Central Snypto</h1>
+                <p class="page-description">Uma prévia de como as conversas do canal API podem aparecer na plataforma.</p>
+            </div>
+            <div class="inbox-chip"><span class="inbox-icon">✉</span><span><small>CAIXA DE ENTRADA</small><strong>Canal API — demonstração</strong></span></div>
+        </section>
+
+        <section class="flow-banner" aria-label="Como a integração funcionará">
+            <div class="flow-copy">
+                <span class="flow-icon">↗</span>
+                <div><strong>Como a integração funciona</strong><p>O sistema cria o contato, abre uma conversa e envia a mensagem pela API do Snypto.</p></div>
+            </div>
+            <div class="flow-steps"><span>1. Contato</span><i>›</i><span>2. Conversa</span><i>›</i><span>3. Mensagem</span></div>
+        </section>
+
+        <section class="workspace" aria-label="Prévia da caixa de entrada">
+            <aside class="conversation-panel">
+                <div class="panel-heading">
+                    <div><h2>Conversas</h2><span id="conversationCount">3 conversas de exemplo</span></div>
+                    <button class="icon-button" id="refreshDemo" type="button" aria-label="Atualizar demonstração" title="Atualizar demonstração">↻</button>
+                </div>
+                <label class="search-box">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="conversationSearch" type="search" placeholder="Buscar conversa..." aria-label="Buscar conversa">
+                </label>
+                <div class="filter-tabs" aria-label="Filtrar conversas">
+                    <button class="filter-tab active" type="button">Todas <span>3</span></button>
+                    <button class="filter-tab" type="button" disabled title="Filtro disponível na integração real">Abertas</button>
+                </div>
+                <div class="conversation-list" id="conversationList" aria-live="polite"></div>
+            </aside>
+
+            <section class="chat-panel" aria-label="Conversa selecionada">
+                <header class="chat-heading">
+                    <div class="contact-avatar" id="chatAvatar">AM</div>
+                    <div class="chat-contact"><h2 id="chatName">Ana Martins</h2><span id="chatEmail">ana.martins@email.test</span></div>
+                    <span class="conversation-status"><i></i> Aberta</span>
+                </header>
+                <div class="chat-context"><span>Canal API</span><span>·</span><span id="chatReference">Conversa #1042</span><span class="context-time" id="chatTime">Hoje</span></div>
+                <div class="message-list" id="messageList" aria-live="polite" aria-label="Mensagens da conversa"></div>
+                <form class="message-composer" id="messageForm">
+                    <label class="sr-only" for="messageInput">Digite uma mensagem</label>
+                    <textarea id="messageInput" rows="2" maxlength="2000" placeholder="Escreva uma mensagem de demonstração..." required></textarea>
+                    <div class="composer-footer">
+                        <span>Prévia local — a mensagem não será enviada ao Snypto.</span>
+                        <button class="send-button" type="submit"><span>➤</span> Simular envio</button>
+                    </div>
+                    <p id="demoFeedback" class="demo-feedback" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <aside class="details-panel">
+                <section class="details-card contact-details">
+                    <div class="details-title"><h2>Detalhes do contato</h2><span class="details-menu">•••</span></div>
+                    <div class="details-person"><div class="contact-avatar large" id="detailsAvatar">AM</div><div><strong id="detailsName">Ana Martins</strong><span>Contato de demonstração</span></div></div>
+                    <dl>
+                        <div><dt>E-mail</dt><dd id="detailsEmail">ana.martins@email.test</dd></div>
+                        <div><dt>Telefone</dt><dd id="detailsPhone">Não informado</dd></div>
+                        <div><dt>Identificador Snypto</dt><dd id="detailsIdentifier">Exemplo local</dd></div>
+                    </dl>
+                </section>
+
+                <section class="details-card setup-card">
+                    <div class="details-title"><h2>Para conectar</h2><span class="setup-dot"></span></div>
+                    <ol class="setup-list">
+                        <li><span>1</span><div><strong>Crie uma caixa API</strong><p>Configure a inbox e o callback no Snypto.</p></div></li>
+                        <li><span>2</span><div><strong>Preencha o ambiente</strong><p>Token, ID da conta e ID da inbox no <code>.env</code>.</p></div></li>
+                        <li><span>3</span><div><strong>Ative o fluxo real</strong><p>Enviar mensagens e receber eventos <code>message_created</code>.</p></div></li>
+                    </ol>
+                    <div class="env-hint"><span>⚿</span><code>SYNYPTO_API_ACCESS_TOKEN</code></div>
+                </section>
+            </aside>
+        </section>
+        <p class="page-footnote"><span>ⓘ</span> Esta tela usa dados fictícios e serve apenas como referência visual. Nenhum dado é consultado ou enviado à API.</p>
+    </main>
+</div>
+</body>
+</html>

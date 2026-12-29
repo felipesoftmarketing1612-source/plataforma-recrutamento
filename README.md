@@ -16,3 +16,14 @@ Projeto da plataforma de recrutamento da Softmarketing, feito para agiliziar e d
 ## Deploy no Railway
 
 O comando de inicialização do Railpack está definido em `railpack.json` e usa a porta fornecida pela Railway. Para o healthcheck, use `/health` ou `/api/health`; ambos confirmam a conexão com o banco.
+
+## Integração com a API do Snypto
+
+Para desenvolvimento local, copie `.env.example` para `.env` e preencha os valores da sua conta. O `.env` é carregado pela aplicação e não deve ser enviado ao Git. No Railway, configure as mesmas variáveis no painel do projeto.
+
+- `SYNYPTO_BASE_URL`: endereço da instalação Snypto (padrão: `https://app.snypto.com`).
+- `SYNYPTO_API_ACCESS_TOKEN`: token de acesso obtido em **Profile settings → Access Token** no Snypto.
+- `SYNYPTO_ACCOUNT_ID`: ID da conta Snypto.
+- `SYNYPTO_INBOX_ID`: ID da caixa de entrada do canal API.
+
+O token deve permanecer secreto. A configuração segue o [guia de criação de uma caixa de entrada de canal API](https://app.snypto.com/hc/snypto/articles/1722346098-how-to-create-an-api-channel-inbox).

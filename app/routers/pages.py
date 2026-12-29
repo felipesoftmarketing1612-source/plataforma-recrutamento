@@ -61,6 +61,11 @@ def sac_page():
     return FileResponse(STATIC_DIR / "sac.html")
 
 
+@api.get("/snypto", include_in_schema=False)
+def snypto_page():
+    return FileResponse(STATIC_DIR / "snypto.html")
+
+
 @api.get("/informacoes-candidatos", include_in_schema=False)
 def candidate_info_page():
     return FileResponse(STATIC_DIR / "informacoes-candidatos.html")
