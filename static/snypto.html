@@ -64,10 +64,18 @@
                 <div class="message-list" id="messageList" aria-live="polite" aria-label="Mensagens da conversa"></div>
                 <form class="message-composer" id="messageForm">
                     <label class="sr-only" for="messageInput">Digite uma mensagem</label>
-                    <textarea id="messageInput" rows="2" maxlength="2000" placeholder="Escreva uma mensagem de demonstração..." required></textarea>
+                    <textarea id="messageInput" rows="2" maxlength="2000" placeholder="Escreva uma mensagem de demonstração..."></textarea>
+                    <div id="attachmentPreview" class="selected-attachments" aria-live="polite" hidden></div>
                     <div class="composer-footer">
-                        <span>Prévia local — a mensagem não será enviada ao Snypto.</span>
-                        <button class="send-button" type="submit"><span>➤</span> Simular envio</button>
+                        <div class="composer-tools">
+                            <label class="attach-button" for="attachmentInput"><span aria-hidden="true">📎</span> Anexar arquivo</label>
+                            <input class="sr-only" id="attachmentInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" multiple aria-label="Selecionar anexos">
+                            <span class="attachment-hint">PDF, fotos ou documentos</span>
+                        </div>
+                        <div class="composer-actions">
+                            <span class="composer-note">Prévia local — nada será enviado.</span>
+                            <button class="send-button" type="submit"><span>➤</span> Simular envio</button>
+                        </div>
                     </div>
                     <p id="demoFeedback" class="demo-feedback" role="status" aria-live="polite"></p>
                 </form>

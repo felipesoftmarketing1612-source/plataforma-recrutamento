@@ -49,6 +49,81 @@ const demos = [
 ];
 
 let selectedId = demos[0].id;
+let pendingAttachments = [];
+const attachmentUrls = new Set();
+
+function formatFileSize(size) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function fileKind(file) {
+  if (file.type.startsWith("image/")) return "IMG";
+  if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) return "PDF";
+  return file.name.split(".").pop().slice(0, 4).toUpperCase() || "FILE";
+}
+
+function createFileAttachment(attachment) {
+  const link = document.createElement("a");
+  link.className = `file-attachment${attachment.file.type.startsWith("image/") ? " image-attachment" : ""}`;
+  link.href = attachment.url;
+  link.download = attachment.file.name;
+  link.setAttribute("aria-label", `Baixar anexo ${attachment.file.name}`);
+
+  if (attachment.file.type.startsWith("image/")) {
+    const image = document.createElement("img");
+    image.src = attachment.url;
+    image.alt = attachment.file.name;
+    link.appendChild(image);
+  } else {
+    const badge = document.createElement("span");
+    badge.className = "file-badge";
+    badge.textContent = fileKind(attachment.file);
+    link.appendChild(badge);
+  }
+
+  const info = document.createElement("span");
+  info.className = "file-info";
+  const name = document.createElement("strong");
+  name.textContent = attachment.file.name;
+  const size = document.createElement("small");
+  size.textContent = formatFileSize(attachment.file.size);
+  info.append(name, size);
+  link.appendChild(info);
+  return link;
+}
+
+function renderPendingAttachments() {
+  const preview = document.getElementById("attachmentPreview");
+  preview.replaceChildren();
+  preview.hidden = pendingAttachments.length === 0;
+  pendingAttachments.forEach((file, index) => {
+    const item = document.createElement("div");
+    item.className = "selected-file";
+    const badge = document.createElement("span");
+    badge.className = "file-badge";
+    badge.textContent = fileKind(file);
+    const info = document.createElement("span");
+    info.className = "file-info";
+    const name = document.createElement("strong");
+    name.textContent = file.name;
+    const size = document.createElement("small");
+    size.textContent = formatFileSize(file.size);
+    info.append(name, size);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-attachment";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Remover ${file.name}`);
+    remove.addEventListener("click", () => {
+      pendingAttachments.splice(index, 1);
+      renderPendingAttachments();
+    });
+    item.append(badge, info, remove);
+    preview.appendChild(item);
+  });
+}
 
 function createMessage(message) {
   if (message.type === "divider") {
@@ -63,13 +138,23 @@ function createMessage(message) {
   const sender = document.createElement("span");
   sender.className = "message-sender";
   sender.textContent = message.type === "incoming" ? "Contato" : "Equipe";
-  const bubble = document.createElement("div");
-  bubble.className = "message-bubble";
-  bubble.textContent = message.text;
+  if (message.text) {
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    bubble.textContent = message.text;
+    item.appendChild(bubble);
+  }
+  if (message.attachments && message.attachments.length) {
+    const attachments = document.createElement("div");
+    attachments.className = "message-attachments";
+    message.attachments.forEach(attachment => attachments.appendChild(createFileAttachment(attachment)));
+    item.appendChild(attachments);
+  }
   const time = document.createElement("time");
   time.className = "message-time";
   time.textContent = message.time;
-  item.append(sender, bubble, time);
+  item.prepend(sender);
+  item.appendChild(time);
   return item;
 }
 
@@ -151,25 +236,43 @@ document.getElementById("conversationSearch").addEventListener("input", event =>
   renderConversations(event.target.value);
 });
 
+document.getElementById("attachmentInput").addEventListener("change", event => {
+  pendingAttachments.push(...event.target.files);
+  event.target.value = "";
+  renderPendingAttachments();
+  document.getElementById("demoFeedback").textContent =
+    `${pendingAttachments.length} ${pendingAttachments.length === 1 ? "arquivo selecionado" : "arquivos selecionados"} para a prévia.`;
+});
+
 document.getElementById("messageForm").addEventListener("submit", event => {
   event.preventDefault();
   const input = document.getElementById("messageInput");
   const text = input.value.trim();
-  if (!text) return;
+  if (!text && pendingAttachments.length === 0) {
+    document.getElementById("demoFeedback").textContent = "Escreva uma mensagem ou selecione um anexo.";
+    return;
+  }
 
   const conversation = demos.find(item => item.id === selectedId);
   if (!conversation) return;
 
   const now = new Date();
   const time = now.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
-  conversation.messages.push({type: "outgoing", text, time});
-  conversation.lastMessage = text;
+  const attachments = pendingAttachments.map(file => {
+    const url = URL.createObjectURL(file);
+    attachmentUrls.add(url);
+    return {file, url};
+  });
+  conversation.messages.push({type: "outgoing", text, time, attachments});
+  conversation.lastMessage = text || `📎 ${attachments.length} ${attachments.length === 1 ? "anexo" : "anexos"}`;
   conversation.time = time;
   input.value = "";
+  pendingAttachments = [];
+  renderPendingAttachments();
   renderMessages(conversation);
   renderConversations(document.getElementById("conversationSearch").value);
   document.getElementById("demoFeedback").textContent =
-    "Mensagem simulada nesta tela; nenhuma chamada foi feita ao Snypto.";
+    "Mensagem e anexos simulados nesta tela; nada foi enviado ao Snypto.";
 });
 
 document.getElementById("refreshDemo").addEventListener("click", () => {
@@ -180,3 +283,6 @@ document.getElementById("refreshDemo").addEventListener("click", () => {
 
 renderConversations();
 selectConversation(demos[0]);
+window.addEventListener("pagehide", () => {
+  attachmentUrls.forEach(url => URL.revokeObjectURL(url));
+});
