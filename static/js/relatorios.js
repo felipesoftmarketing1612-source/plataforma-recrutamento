@@ -205,6 +205,79 @@ async function updateReport() {
     reportGenerated = true;
 }
 
+function createReportBarChart(title, description, items, total) {
+    const labelWidth = 155;
+    const barWidth = 360;
+    const rowHeight = 29;
+    const top = 8;
+    const height = top + items.length * rowHeight + 8;
+    const maxValue = Math.max(0, ...items.map(item => item.value));
+    const bars = items.map((item, index) => {
+        const y = top + index * rowHeight;
+        const width = maxValue ? item.value / maxValue * barWidth : 0;
+        const percentage = total ? Math.round(item.value / total * 100) : 0;
+        return `<g>
+            <circle cx="6" cy="${y + 8}" r="4" fill="${item.color}"></circle>
+            <text x="18" y="${y + 12}" class="chart-label">${item.label}</text>
+            <rect x="${labelWidth}" y="${y}" width="${barWidth}" height="15" rx="7.5" class="chart-track"></rect>
+            <rect x="${labelWidth}" y="${y}" width="${width}" height="15" rx="7.5" fill="${item.color}"></rect>
+            <text x="${labelWidth + barWidth + 12}" y="${y + 12}" class="chart-value">${item.value} · ${percentage}%</text>
+        </g>`;
+    }).join("");
+
+    return `<section class="relatorio-grafico">
+        <h3>${title}</h3>
+        <p>${description}</p>
+        <svg viewBox="0 0 700 ${height}" role="img" aria-label="${title}">${bars}</svg>
+    </section>`;
+}
+
+function createReportCharts() {
+    const statusRows = [...document.querySelectorAll("#tabelaRelatorio tr")];
+    const statusCounts = new Map();
+    statusRows.forEach(row => {
+        const status = row.cells[5]?.textContent.trim();
+        if (status) statusCounts.set(status, (statusCounts.get(status) || 0) + 1);
+    });
+
+    const candidateStatuses = [
+        {label: "Agendado", color: "#3b82f6"},
+        {label: "Aprovado", color: "#10b981"},
+        {label: "Reprovado", color: "#ef4444"},
+        {label: "Desistiu", color: "#f59e0b"},
+        {label: "Não compareceu", color: "#64748b"},
+        {label: "Declinou", color: "#8b5cf6"},
+        {label: "Banco de Talentos", color: "#06b6d4"}
+    ];
+    const candidateItems = candidateStatuses.map(status => ({
+        ...status,
+        value: statusCounts.get(status.label) || 0
+    }));
+    const candidateTotal = candidateItems.reduce((sum, item) => sum + item.value, 0);
+    const openVacancies = Number(document.getElementById("relVagasAbertasQuantidade").textContent) || 0;
+    const closedVacancies = Number(document.getElementById("relVagasFechadasQuantidade").textContent) || 0;
+    const vacancyItems = [
+        {label: "Abertas", value: openVacancies, color: "#0e9f6e"},
+        {label: "Fechadas", value: closedVacancies, color: "#f59e0b"}
+    ];
+    const vacancyTotal = openVacancies + closedVacancies;
+
+    return [
+        createReportBarChart(
+            "Candidatos por status",
+            `${candidateTotal} candidato${candidateTotal === 1 ? "" : "s"} no período e filtros selecionados`,
+            candidateItems,
+            candidateTotal
+        ),
+        createReportBarChart(
+            "Vagas abertas e fechadas",
+            `${vacancyTotal} vaga${vacancyTotal === 1 ? "" : "s"} no período selecionado`,
+            vacancyItems,
+            vacancyTotal
+        )
+    ].join("");
+}
+
 function downloadReportPdf() {
     if (!reportGenerated) {
         alert("Gere o relatório antes de baixar.");
@@ -213,6 +286,7 @@ function downloadReportPdf() {
     const start = document.getElementById("relatorioInicio").value || "Todos";
     const end = document.getElementById("relatorioFim").value || "Todos";
     const content = document.getElementById("resultadoRelatorio").innerHTML;
+    const charts = createReportCharts();
     const reportWindow = window.open("", "_blank");
     if (!reportWindow) {
         alert("Permita pop-ups para gerar o PDF.");
@@ -226,6 +300,7 @@ function downloadReportPdf() {
 <link rel="stylesheet" href="${window.location.origin}/static/css/report.css"></head><body>
 <h2>Relatório de Recrutamento</h2>
 <div class="periodo">Período: ${start} até ${end}<br>Emitido em: ${new Date().toLocaleDateString("pt-BR")}</div>
+<div class="relatorio-graficos">${charts}</div>
 ${content}
 <script>window.onload=function(){window.print();};<\/script>
 </body></html>`);
