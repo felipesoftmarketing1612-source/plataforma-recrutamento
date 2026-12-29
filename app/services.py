@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.constants import STATUSES
+from app.constants import STATUSES, TALENT_BANK_STATUSES
 from app.models import Candidate, CandidateFollowUp, CandidateOperation
 
 
