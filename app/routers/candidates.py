@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth import public
 from app.constants import TALENT_BANK_STATUSES
 from app.database import db
 from app.dependencies import current_user

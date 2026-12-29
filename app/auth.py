@@ -2,12 +2,9 @@ import hashlib
 import hmac
 import os
 import secrets
-from datetime import datetime, timedelta, timezone
 
-import jwt
 from sqlalchemy import select
 
-from app.config import JWT_SECRET, TOKEN_HOURS
 from app.database import SessionLocal
 from app.models import Recruiter
 
