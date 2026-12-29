@@ -206,31 +206,26 @@ async function updateReport() {
 }
 
 function createReportColumnChart(title, description, items, total) {
-    const svgWidth = 700;
-    const plotTop = 14;
-    const plotHeight = 62;
-    const slotWidth = svgWidth / items.length;
-    const barWidth = Math.min(32, slotWidth * 0.4);
-    const height = 122;
+    const heightLevels = 100;
     const maxValue = Math.max(0, ...items.map(item => item.value));
-    const bars = items.map((item, index) => {
-        const center = slotWidth * (index + 0.5);
-        const barHeight = maxValue ? item.value / maxValue * plotHeight : 0;
-        const barY = plotTop + plotHeight - barHeight;
+    const columns = items.map(item => {
+        const barHeight = maxValue ? Math.round(item.value / maxValue * heightLevels) : 0;
         const percentage = total ? Math.round(item.value / total * 100) : 0;
-        return `<g>
-            <rect x="${center - barWidth / 2}" y="${plotTop}" width="${barWidth}" height="${plotHeight}" rx="7" class="chart-track"></rect>
-            <rect x="${center - barWidth / 2}" y="${barY}" width="${barWidth}" height="${barHeight}" rx="7" fill="${item.color}"></rect>
-            <text x="${center}" y="${Math.max(9, barY - 5)}" text-anchor="middle" class="chart-value">${item.value}</text>
-            <text x="${center}" y="${plotTop + plotHeight + 16}" text-anchor="middle" class="chart-label">${item.label}</text>
-            <text x="${center}" y="${plotTop + plotHeight + 30}" text-anchor="middle" class="chart-percent">${percentage}%</text>
-        </g>`;
+        return `<div class="chart-column">
+            <span class="chart-value">${item.value}</span>
+            <div class="chart-plot">
+                <span class="chart-track"></span>
+                <span class="chart-bar" style="height:${barHeight}%;background-color:${item.color}"></span>
+            </div>
+            <span class="chart-label">${item.label}</span>
+            <span class="chart-percent">${percentage}%</span>
+        </div>`;
     }).join("");
 
     return `<section class="relatorio-grafico">
         <h3>${title}</h3>
         <p>${description}</p>
-        <svg viewBox="0 0 ${svgWidth} ${height}" role="img" aria-label="${title}">${bars}</svg>
+        <div class="chart-columns" role="img" aria-label="${title}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${columns}</div>
     </section>`;
 }
 
