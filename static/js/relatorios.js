@@ -278,33 +278,63 @@ function createReportCharts() {
     ].join("");
 }
 
-function downloadReportPdf() {
+async function downloadReportPdf() {
     if (!reportGenerated) {
         alert("Gere o relatório antes de baixar.");
         return;
     }
-    const start = document.getElementById("relatorioInicio").value || "Todos";
-    const end = document.getElementById("relatorioFim").value || "Todos";
-    const content = document.getElementById("resultadoRelatorio").innerHTML;
-    const charts = createReportCharts();
-    const reportWindow = window.open("", "_blank");
-    if (!reportWindow) {
-        alert("Permita pop-ups para gerar o PDF.");
+    if (typeof window.html2pdf !== "function") {
+        alert("Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente novamente.");
         return;
     }
 
-    reportWindow.document.open();
-    reportWindow.document.write(`<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8">
-<title>Relatório de Recrutamento</title>
-<link rel="stylesheet" href="${window.location.origin}/static/css/report.css"></head><body>
-<h2>Relatório de Recrutamento</h2>
-<div class="periodo">Período: ${start} até ${end}<br>Emitido em: ${new Date().toLocaleDateString("pt-BR")}</div>
-<div class="relatorio-graficos">${charts}</div>
-${content}
-<script>window.onload=function(){window.print();};<\/script>
-</body></html>`);
-    reportWindow.document.close();
+    const start = document.getElementById("relatorioInicio").value || "Todos";
+    const end = document.getElementById("relatorioFim").value || "Todos";
+    const reportContent = document.getElementById("resultadoRelatorio").cloneNode(true);
+    const operationHeading = [...reportContent.children].find(element =>
+        element.matches("h2") && element.textContent.trim() === "Aberturas por operação"
+    );
+    if (operationHeading) {
+        let element = operationHeading;
+        while (element) {
+            const nextElement = element.nextElementSibling;
+            element.remove();
+            element = nextElement;
+        }
+    }
+
+    const pdfContent = document.createElement("div");
+    pdfContent.className = "relatorio-pdf-document";
+    pdfContent.style.width = "720px";
+    pdfContent.style.margin = "0 auto";
+    pdfContent.style.padding = "20px";
+    pdfContent.style.boxSizing = "border-box";
+    pdfContent.innerHTML = `
+        <h1>Relatório de Recrutamento</h1>
+        <div class="periodo">Período: ${start} até ${end}<br>Emitido em: ${new Date().toLocaleDateString("pt-BR")}</div>
+        <div class="relatorio-graficos">${createReportCharts()}</div>`;
+    pdfContent.append(reportContent);
+
+    const button = document.querySelector('[data-action="download-report"]');
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = "Preparando PDF...";
+    try {
+        await window.html2pdf().set({
+            margin: 8,
+            filename: "relatorio-recrutamento.pdf",
+            image: {type: "jpeg", quality: 0.98},
+            html2canvas: {scale: 2, useCORS: true, backgroundColor: "#ffffff"},
+            jsPDF: {unit: "mm", format: "a4", orientation: "portrait"},
+            pagebreak: {mode: ["css", "legacy"]}
+        }).from(pdfContent).save();
+    } catch (error) {
+        console.error("Não foi possível gerar o PDF do relatório.", error);
+        alert("Não foi possível gerar o PDF. Tente novamente.");
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
 }
 
 document.querySelector('[data-action="generate-report"]').addEventListener("click", updateReport);

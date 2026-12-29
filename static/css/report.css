@@ -1,18 +1,20 @@
-body{font-family:Arial,sans-serif;padding:24px;color:#1e293b}
-h2,h3{margin:0 0 12px}.periodo{font-size:12px;margin-bottom:22px}
-.relatorio-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}
-.relatorio-card{border:1px solid #ddd;border-radius:7px;padding:12px}
-.relatorio-card strong{display:block;font-size:21px;margin-bottom:5px}
-.relatorio-card span{font-size:11px}table{width:100%;border-collapse:collapse;margin-top:12px}
-th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:10px}
-th{background:#f1f5f9}
-.relatorio-graficos{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0 28px}
-.relatorio-grafico{margin:0;padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;page-break-inside:avoid}
-.relatorio-grafico h3{margin:0 0 4px;color:#0f172a;font-size:15px}
-.relatorio-grafico p{margin:0 0 12px;color:#64748b;font-size:10px}
-.relatorio-grafico svg{display:block;width:100%;height:auto;overflow:visible}
-.relatorio-grafico text{font-family:Arial,sans-serif;font-size:10px;fill:#334155}
-.relatorio-grafico .chart-label{font-weight:600}
-.relatorio-grafico .chart-value{font-size:9px;font-weight:700;fill:#0f172a}
-.relatorio-grafico .chart-track{fill:#f1f5f9}
-@media print{body{padding:0}}
+.relatorio-pdf-document{font-family:Arial,sans-serif;color:#1e293b;background:#fff}
+.relatorio-pdf-document h1{margin:0 0 12px;color:#0f172a;font-size:22px}
+.relatorio-pdf-document h2,.relatorio-pdf-document h3{margin:0 0 12px}
+.relatorio-pdf-document .periodo{font-size:12px;margin-bottom:22px}
+.relatorio-pdf-document .relatorio-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 25px}
+.relatorio-pdf-document .relatorio-card{border:1px solid #ddd;border-radius:7px;padding:12px}
+.relatorio-pdf-document .relatorio-card strong{display:block;font-size:21px;margin-bottom:5px}
+.relatorio-pdf-document .relatorio-card span{font-size:11px}
+.relatorio-pdf-document table{width:100%;border-collapse:collapse;margin-top:12px}
+.relatorio-pdf-document th,.relatorio-pdf-document td{border:1px solid #ddd;padding:8px;text-align:left;font-size:10px}
+.relatorio-pdf-document th{background:#f1f5f9}
+.relatorio-pdf-document .relatorio-graficos{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0 28px}
+.relatorio-pdf-document .relatorio-grafico{margin:0;padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;page-break-inside:avoid}
+.relatorio-pdf-document .relatorio-grafico h3{margin:0 0 4px;color:#0f172a;font-size:15px}
+.relatorio-pdf-document .relatorio-grafico p{margin:0 0 12px;color:#64748b;font-size:10px}
+.relatorio-pdf-document .relatorio-grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.relatorio-pdf-document .relatorio-grafico text{font-family:Arial,sans-serif;font-size:10px;fill:#334155}
+.relatorio-pdf-document .relatorio-grafico .chart-label{font-weight:600}
+.relatorio-pdf-document .relatorio-grafico .chart-value{font-size:9px;font-weight:700;fill:#0f172a}
+.relatorio-pdf-document .relatorio-grafico .chart-track{fill:#f1f5f9}
