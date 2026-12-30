@@ -78,3 +78,8 @@ def validation_sheet_page():
 @api.get("/profile", include_in_schema=False)
 def profile_page():
     return FileResponse(STATIC_DIR / "profile.html")
+
+@api.get("/roles", include_in_schema=False)
+def roles_page():
+    return FileResponse(STATIC_DIR / "roles.html")
+
