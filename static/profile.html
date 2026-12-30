@@ -1,78 +1,68 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/profile.css">
-    <script src="js/profile.js"></script>
-    <title>Meu Perfil | Plataforma de Recrutamento</title>
-
-
+    <title>Meu perfil | Plataforma de Recrutamento</title>
+    <link rel="icon" href="/static/favicon.ico?v=2" sizes="any">
+    <link rel="stylesheet" href="/static/css/profile.css">
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/profile.js" defer></script>
 </head>
-
 <body>
-
-<header>
-    <h2>Meu Perfil</h2>
-    <button onclick="window.close()">Fechar</button>
-</header>
-
-<main class="container">
-
-    <div class="profile-card">
-
-        <div class="profile-header">
-            <div class="avatar" id="avatar">AD</div>
-
-            <div>
-                <h3 id="nomeUsuario">Administrador</h3>
-                <p>Equipe de recrutamento</p>
-            </div>
+    <header class="page-header">
+        <div>
+            <h1>Meu perfil</h1>
+            <p>Consulte e atualize suas informações de acesso.</p>
         </div>
+        <a href="/">Voltar ao painel</a>
+    </header>
 
-        <h3 class="section-title">Informações pessoais</h3>
-
-        <div class="form-grid">
-
-            <div class="field">
-                <label>Nome completo</label>
-                <input type="text" id="nome" placeholder="Nome completo">
+    <main class="container">
+        <section class="profile-card card" aria-labelledby="profileName">
+            <div class="profile-header">
+                <div class="avatar" id="avatar" aria-hidden="true">U</div>
+                <div>
+                    <h2 id="profileName">Meu perfil</h2>
+                    <p id="roleDescription">Carregando...</p>
+                </div>
             </div>
 
-            <div class="field">
-                <label>E-mail</label>
-                <input type="email" id="email" placeholder="E-mail">
-            </div>
+            <form id="profileForm">
+                <fieldset id="profileFields" disabled>
+                    <legend>Informações da conta</legend>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="name">Nome completo</label>
+                            <input id="name" name="name" type="text" maxlength="120" autocomplete="name" required>
+                        </div>
+                        <div class="field">
+                            <label for="email">E-mail</label>
+                            <input id="email" name="email" type="email" maxlength="200" autocomplete="email" required>
+                        </div>
+                    </div>
 
-            <div class="field">
-                <label>Cargo</label>
-                <input type="text" id="cargo" value="Administrador">
-            </div>
+                    <h3 class="section-title">Alterar senha</h3>
+                    <p class="field-hint">Deixe os campos abaixo vazios para manter sua senha atual. A nova senha deve ter pelo menos 12 caracteres.</p>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="password">Nova senha</label>
+                            <input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+                        </div>
+                        <div class="field">
+                            <label for="passwordConfirm">Confirme a nova senha</label>
+                            <input id="passwordConfirm" name="passwordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+                        </div>
+                    </div>
 
-            <div class="field">
-                <label>Departamento</label>
-                <input type="text" value="Recrutamento" readonly>
-            </div>
-
-        </div>
-
-        <div class="actions">
-            <button type="button" onclick="salvarPerfil()">
-                Salvar alterações
-            </button>
-        </div>
-
-    </div>
-
-</main>
-
-<script>
-    function salvarPerfil() {
-        alert("A integração para salvar os dados ainda precisa ser implementada.");
-    }
-</script>
-
+                    <div class="actions">
+                        <button id="saveProfile" type="submit">Salvar alterações</button>
+                    </div>
+                </fieldset>
+                <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
-```

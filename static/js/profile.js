@@ -1,130 +1,107 @@
-const API_BASE = window.SOFTMARKETING_API_URL || "/api";
+const apiBase = window.SOFTMARKETING_API_URL || "/api";
+const accessToken = sessionStorage.getItem("accessToken");
+const profileForm = document.getElementById("profileForm");
+const profileFields = document.getElementById("profileFields");
+const feedback = document.getElementById("feedback");
+const saveButton = document.getElementById("saveProfile");
 
-// Recupera o token JWT armazenado no navegador
-function obterToken() {
-    return localStorage.getItem("access_token");
+function mostrarFeedback(message, type = "") {
+    feedback.textContent = message;
+    feedback.className = `feedback${type ? ` ${type}` : ""}`;
 }
 
-// Função para realizar requisições autenticadas
-async function requisicaoAPI(url, options = {}) {
-    const token = obterToken();
-
-    if (!token) {
-        window.location.href = "/login";
-        throw new Error("Sessão não encontrada.");
+async function apiFetch(path, options = {}) {
+    if (!accessToken) {
+        window.location.replace("/login");
+        throw new Error("Sua sessão expirou. Entre novamente.");
     }
 
-    const response = await fetch(url, {
+    const response = await fetch(`${apiBase}${path}`, {
         ...options,
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
+            Authorization: `Bearer ${accessToken}`,
+            ...(options.body ? {"Content-Type": "application/json"} : {}),
             ...options.headers
         }
     });
+    const result = response.status === 204 ? null : await response.json();
 
     if (response.status === 401) {
-        localStorage.removeItem("access_token");
-        window.location.href = "/login";
-        throw new Error("Sessão expirada.");
+        sessionStorage.removeItem("accessToken");
+        sessionStorage.removeItem("funcionarioLogado");
+        window.location.replace("/login");
+        throw new Error("Sua sessão expirou. Entre novamente.");
     }
-
-    const dados = await response.json().catch(() => ({}));
-
     if (!response.ok) {
-        throw new Error(dados.detail || "Erro ao comunicar com o servidor.");
+        const detail = typeof result.detail === "string"
+            ? result.detail
+            : Array.isArray(result.detail)
+                ? result.detail.map(item => item.msg).join(" ")
+                : "Não foi possível concluir a operação.";
+        throw new Error(detail);
     }
-
-    return dados;
+    return result;
 }
 
-// Gera as iniciais do nome
-function gerarIniciais(nome) {
-    if (!nome) return "AD";
-
-    return nome
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(parte => parte[0].toUpperCase())
-        .join("");
+function iniciais(nome) {
+    return nome.trim().split(/\s+/).slice(0, 2).map(parte => parte[0]).join("").toUpperCase() || "U";
 }
 
-// Preenche os dados na tela
 function preencherPerfil(usuario) {
-    document.getElementById("nome").value = usuario.name || "";
+    document.getElementById("name").value = usuario.name || "";
     document.getElementById("email").value = usuario.email || "";
-    document.getElementById("cargo").value =
+    document.getElementById("profileName").textContent = usuario.name || "Meu perfil";
+    document.getElementById("avatar").textContent = iniciais(usuario.name || "");
+    document.getElementById("roleDescription").textContent =
         usuario.role === "admin" ? "Administrador" : "Recrutador";
-
-    document.getElementById("nomeUsuario").textContent =
-        usuario.name || "Usuário";
-
-    document.getElementById("avatar").textContent =
-        gerarIniciais(usuario.name);
+    sessionStorage.setItem("funcionarioLogado", JSON.stringify(usuario));
 }
 
-// Busca os dados do usuário autenticado
 async function carregarPerfil() {
+    mostrarFeedback("Carregando informações...");
     try {
-        const dados = await requisicaoAPI(API_URL, {
-            method: "GET"
-        });
-
-        // Aceita tanto um objeto direto quanto { recruiter: {...} }
-        const usuario = dados.recruiter || dados;
-
-        preencherPerfil(usuario);
-
+        const result = await apiFetch("/auth/profile");
+        preencherPerfil(result.recruiter);
+        profileFields.disabled = false;
+        mostrarFeedback("");
     } catch (error) {
-        console.error("Erro ao carregar perfil:", error);
-        alert(error.message || "Não foi possível carregar seu perfil.");
+        mostrarFeedback(error.message, "error");
     }
 }
 
-// Atualiza os dados do usuário
-async function salvarPerfil() {
-    const nome = document.getElementById("nome").value.trim();
-    const email = document.getElementById("email").value.trim();
-
-    if (!nome || !email) {
-        alert("Preencha o nome e o e-mail.");
+profileForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = document.getElementById("password").value;
+    const passwordConfirm = document.getElementById("passwordConfirm").value;
+    if (password !== passwordConfirm) {
+        mostrarFeedback("As senhas informadas não coincidem.", "error");
         return;
     }
 
-    const botao = document.querySelector(".actions button");
+    const payload = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim()
+    };
+    if (password) payload.password = password;
 
+    saveButton.disabled = true;
+    saveButton.textContent = "Salvando...";
+    mostrarFeedback("");
     try {
-        botao.disabled = true;
-        botao.textContent = "Salvando...";
-
-        const dados = await requisicaoAPI(API_URL, {
-            method: "PUT",
-            body: JSON.stringify({
-                name: nome,
-                email: email
-            })
+        const result = await apiFetch("/auth/profile", {
+            method: "POST",
+            body: JSON.stringify(payload)
         });
-
-        const usuario = dados.recruiter || dados;
-
-        preencherPerfil(usuario);
-
-        alert("Perfil atualizado com sucesso!");
-
+        preencherPerfil(result.recruiter);
+        document.getElementById("password").value = "";
+        document.getElementById("passwordConfirm").value = "";
+        mostrarFeedback(result.message || "Perfil atualizado com sucesso.", "success");
     } catch (error) {
-        console.error("Erro ao salvar perfil:", error);
-        alert(error.message || "Não foi possível atualizar o perfil.");
-
+        mostrarFeedback(error.message, "error");
     } finally {
-        botao.disabled = false;
-        botao.textContent = "Salvar alterações";
+        saveButton.disabled = false;
+        saveButton.textContent = "Salvar alterações";
     }
-}
-
-// Inicialização
-document.addEventListener("DOMContentLoaded", () => {
-    carregarPerfil();
 });
 
-
+carregarPerfil();

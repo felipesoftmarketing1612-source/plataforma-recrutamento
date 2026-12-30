@@ -134,6 +134,12 @@ class RegisterIn(BaseModel):
     password: str = Field(min_length=12, max_length=128)
 
 
+class ProfileUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=3, max_length=200)
+    password: Optional[str] = Field(default=None, min_length=12, max_length=128)
+
+
 class LoginIn(BaseModel):
     email: str
     password: str

@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.auth import JWT_SECRET, TOKEN_HOURS, check_password, hash_password, public
 from app.database import db
-from app.dependencies import admin_only
+from app.dependencies import admin_only, current_user
 from app.models import Recruiter
-from app.schemas import LoginIn, RegisterIn
+from app.schemas import LoginIn, ProfileUpdate, RegisterIn
 
 api = APIRouter()
 
@@ -42,17 +42,25 @@ def pending(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
     return [public(r) for r in rows]
 
 @api.get("/auth/profile")
-def profile(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
-    return {"recruiter": public(_)}
+def profile(user: Recruiter = Depends(current_user)):
+    return {"recruiter": public(user)}
+
 
 @api.post("/auth/profile")
-def update_profile(d: RegisterIn, _: Recruiter = Depends(admin_only), s: Session = Depends(db)):
-    _.name = d.name.strip()
-    _.email = d.email.strip().lower()
-    if d.password:
-        _.password_hash = hash_password(d.password)
+def update_profile(d: ProfileUpdate, user: Recruiter = Depends(current_user), s: Session = Depends(db)):
+    name = d.name.strip()
+    email = d.email.strip().lower()
+    if not name or not email:
+        raise HTTPException(422, "Nome e e-mail são obrigatórios.")
+    if s.scalar(select(Recruiter).where(Recruiter.email == email, Recruiter.id != user.id)):
+        raise HTTPException(409, "E-mail já cadastrado.")
+
+    user.name = name
+    user.email = email
+    if d.password is not None:
+        user.password_hash = hash_password(d.password)
     s.commit()
-    return {"message": "Perfil atualizado com sucesso.", "recruiter": public(_)}
+    return {"message": "Perfil atualizado com sucesso.", "recruiter": public(user)}
 
 
 @api.patch("/auth/{rid}/approve")
