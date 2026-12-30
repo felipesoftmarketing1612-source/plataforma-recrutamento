@@ -7,7 +7,7 @@ a{color:var(--primary);font-size:14px;font-weight:bold;text-decoration:none}
 main{max-width:1250px;margin:auto;padding:28px 30px}
 .toolbar{display:flex;gap:12px;margin-bottom:16px}
 input{flex:1;min-width:0;padding:12px;border:1px solid var(--border);border-radius:7px;font-size:14px}
-button{padding:9px 12px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer}
+button{padding:6px 12px;border:0;border-radius:7px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer}
 #resumo{margin:0 0 16px;color:var(--muted);font-size:13px}
 #lista{display:flex;flex-direction:column;gap:18px}
 .area{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px}
