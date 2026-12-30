@@ -121,4 +121,54 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
 .recrutadores-adicionar { display:flex; gap:8px; max-width:480px; }
 .recrutadores-adicionar input { flex:1; min-width:0; padding:9px 11px; border:1px solid #cbd5e1; border-radius:7px; }
 .recrutadores-adicionar button { padding:9px 13px; background:#2563eb; color:white; border-radius:7px; }
-.recrutadores-lista { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px;
+.recrutadores-lista { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+
+
+/* === TEMA: Deep Navy & Emerald Glow (mais marcado) === */
+body {
+  background: radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.25) 0%, transparent 60%),
+              linear-gradient(135deg, #090E16 0%, #0D1623 50%, #070B12 100%);
+  background-attachment: fixed;
+  color: #f1f5f9;
+}
+
+.main {
+  background: transparent;
+}
+
+.sidebar,
+.topbar,
+.metric,
+.panel,
+.agenda-card,
+.agenda-resumo-card,
+.relatorio-card,
+.modal-box {
+  background: rgba(17, 28, 45, 0.58);
+  backdrop-filter: blur(10px);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+}
+
+.logo span,
+.metric h2,
+.panel-title h3,
+.heading h1 {
+  color: #f8fafc;
+}
+
+.menu-label,
+.metric-label,
+.metric small,
+.panel-title span,
+.heading p,
+.topbar small,
+.nav-item {
+  color: #94a3b8;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--primary);
+}
