@@ -247,7 +247,7 @@ td strong {
 }
 
 .modal-content {
-    background-image: linear-gradient(black, grey);
+    background-image: linear-gradient(grey, black);
     width: 100%;
     max-width: 480px;
     padding: 28px;
