@@ -175,7 +175,7 @@ html[data-theme="dark"] button.s{
   border-color:#475569!important;
 }
 html[data-theme="dark"] a{
-  color:rgb(54, 69, 79);
+  color:rgb(147, 197, 253);
 }
 button:not(.theme-toggle){
   padding:8px 11px;
