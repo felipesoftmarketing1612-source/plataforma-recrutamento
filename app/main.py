@@ -13,10 +13,26 @@ with engine.begin() as connection:
         connection.execute(
             text("ALTER TABLE candidates ADD COLUMN IF NOT EXISTS rejection_reason TEXT")
         )
+        connection.execute(
+            text(
+                "ALTER TABLE operation_vacancies ADD COLUMN IF NOT EXISTS "
+                "include_in_report BOOLEAN NOT NULL DEFAULT TRUE"
+            )
+        )
     else:
         candidate_columns = {column["name"] for column in inspect(connection).get_columns("candidates")}
         if "rejection_reason" not in candidate_columns:
             connection.execute(text("ALTER TABLE candidates ADD COLUMN rejection_reason TEXT"))
+        vacancy_columns = {
+            column["name"] for column in inspect(connection).get_columns("operation_vacancies")
+        }
+        if "include_in_report" not in vacancy_columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE operation_vacancies ADD COLUMN "
+                    "include_in_report BOOLEAN NOT NULL DEFAULT 1"
+                )
+            )
 seed_admin()
 
 app = FastAPI(title="Plataforma de Recrutamento")

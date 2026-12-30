@@ -174,9 +174,21 @@ function criarLinhaVaga(opening,vacancy,index){
       ?"Reabrir vaga"
       :vacancy.closed_date?"Salvar fechamento":"Registrar fechamento";
   });
+  const reportLabel=document.createElement("label");
+  reportLabel.className="report-toggle";
+  const reportCheckbox=document.createElement("input");
+  reportCheckbox.type="checkbox";
+  reportCheckbox.checked=vacancy.include_in_report!==false;
+  const reportText=document.createElement("span");
+  reportText.textContent="No relatório";
+  reportLabel.append(reportCheckbox,reportText);
   const feedback=document.createElement("span");
   feedback.className="vagas-feedback";
-  row.append(details,closedDate,save,feedback);
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="delete-vacancy";
+  remove.textContent="Apagar vaga";
+  row.append(details,closedDate,save,reportLabel,remove,feedback);
   save.addEventListener("click",async()=>{
     feedback.textContent="";
     if(!closedDate.value&&!vacancy.closed_date){
@@ -194,6 +206,33 @@ function criarLinhaVaga(opening,vacancy,index){
     }catch(error){
       feedback.textContent=error.message;
       save.disabled=false;
+    }
+  });
+  reportCheckbox.addEventListener("change",async()=>{
+    feedback.textContent="";
+    reportCheckbox.disabled=true;
+    try{
+      await api(`/operation-vacancies/${encodeURIComponent(vacancy.id)}`,{
+        method:"PUT",
+        body:JSON.stringify({include_in_report:reportCheckbox.checked})
+      });
+      await carregar();
+    }catch(error){
+      feedback.textContent=error.message;
+      reportCheckbox.checked=vacancy.include_in_report!==false;
+      reportCheckbox.disabled=false;
+    }
+  });
+  remove.addEventListener("click",async()=>{
+    if(!confirm(`Apagar a vaga ${index+1} de "${opening.job_title}"?`))return;
+    feedback.textContent="";
+    remove.disabled=true;
+    try{
+      await api(`/operation-vacancies/${encodeURIComponent(vacancy.id)}`,{method:"DELETE"});
+      await carregar();
+    }catch(error){
+      feedback.textContent=error.message;
+      remove.disabled=false;
     }
   });
   return row;

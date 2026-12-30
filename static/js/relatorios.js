@@ -9,11 +9,15 @@ function daysBetween(start, end) {
     return Math.max(0, Math.floor((toUtc(end) - toUtc(start)) / 86400000));
 }
 
+function reportableVacancyCount(opening) {
+    return opening.vacancies.filter(vacancy => vacancy.include_in_report !== false).length;
+}
+
 function sumOpenedVacancies(openings, start, end, operation) {
     return openings.reduce((total, opening) => {
         if (operation && opening.operation !== operation) return total;
         if (opening.opened_date < start || opening.opened_date > end) return total;
-        return total + opening.quantity;
+        return total + reportableVacancyCount(opening);
     }, 0);
 }
 
@@ -42,7 +46,10 @@ function renderVacancyReport(openings, start, end) {
     );
     const weekTotal = sumOpenedVacancies(openings, periods.weekStart, periods.weekEnd);
     const monthTotal = sumOpenedVacancies(openings, periods.monthStart, periods.monthEnd);
-    const selectedPeriodTotal = periodOpenings.reduce((total, opening) => total + opening.quantity, 0);
+    const selectedPeriodTotal = periodOpenings.reduce(
+        (total, opening) => total + reportableVacancyCount(opening),
+        0
+    );
     document.getElementById("relVagasSemana").textContent = weekTotal;
     document.getElementById("relVagasMes").textContent = monthTotal;
     document.getElementById("relVagasPeriodo").textContent = selectedPeriodTotal;
@@ -59,7 +66,7 @@ function renderVacancyReport(openings, start, end) {
         month: sumOpenedVacancies(openings, periods.monthStart, periods.monthEnd, operation),
         selected: periodOpenings
             .filter(opening => opening.operation === operation)
-            .reduce((total, opening) => total + opening.quantity, 0)
+            .reduce((total, opening) => total + reportableVacancyCount(opening), 0)
     })).filter(row => row.week || row.month || row.selected);
     if (!operationRows.length) {
         const row = operationTable.insertRow();
@@ -78,7 +85,7 @@ function renderVacancyReport(openings, start, end) {
 
     const vacancyRows = [];
     periodOpenings.forEach(opening => {
-        opening.vacancies.forEach(vacancy => {
+        opening.vacancies.filter(vacancy => vacancy.include_in_report !== false).forEach(vacancy => {
             const closed = Boolean(vacancy.closed_date);
             vacancyRows.push({
                 operation: opening.operation,

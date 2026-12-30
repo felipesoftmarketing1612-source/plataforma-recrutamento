@@ -110,6 +110,7 @@ class OperationVacancyBatchIn(BaseModel):
 class OperationVacancyOut(BaseModel):
     id: int
     closed_date: Optional[date]
+    include_in_report: bool
 
 
 class OperationVacancyBatchOut(BaseModel):
@@ -123,7 +124,8 @@ class OperationVacancyBatchOut(BaseModel):
 
 
 class OperationVacancyUpdate(BaseModel):
-    closed_date: Optional[date]
+    closed_date: Optional[date] = None
+    include_in_report: Optional[bool] = None
 
 
 class RegisterIn(BaseModel):

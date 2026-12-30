@@ -6,8 +6,8 @@ Projeto da plataforma de recrutamento da Softmarketing, feito para agiliziar e d
 - `app/config.py`, `database.py`, `models.py`, `schemas.py` e `auth.py` concentram configuração, banco, modelos, validação de dados e autenticação.
 - `app/routers/` separa as rotas de autenticação, candidatos, vagas por operação, acompanhamento, saúde e páginas.
 - `app/services.py` contém regras compartilhadas dos candidatos e acompanhamentos.
-- A página `/operacoes` registra lotes de vagas por operação, cargo, turno e data de abertura, com fechamento individual e cálculo em dias corridos.
-- O relatório inclui aberturas por operação na semana e no mês atuais, além do prazo de fechamento de cada vaga no período selecionado.
+- A página `/operacoes` registra lotes de vagas por operação, cargo, turno e data de abertura, com fechamento, exclusão e inclusão no relatório configuráveis por vaga.
+- O relatório soma somente as vagas marcadas para exibição, incluindo aberturas por operação na semana e no mês atuais e o prazo de fechamento no período selecionado.
 - `static/*.html` contém a estrutura das páginas; os estilos ficam em `static/css/` e os scripts em `static/js/`.
 - `operations.py` mantém a lista de operações usada pelo recrutamento.
 - O cadastro de candidatos permite informar a vaga/função e exige motivo quando o status é `Reprovado`; esse motivo é armazenado separado das observações.

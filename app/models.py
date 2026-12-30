@@ -1,7 +1,7 @@
 from datetime import date, time
 from typing import Optional
 
-from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text, Time, UniqueConstraint
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text, Time, UniqueConstraint, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -98,4 +98,5 @@ class OperationVacancy(Base):
         ForeignKey("operation_vacancy_batches.id", ondelete="CASCADE"), index=True
     )
     closed_date: Mapped[Optional[date]] = mapped_column(Date)
+    include_in_report: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
     batch: Mapped[OperationVacancyBatch] = relationship(back_populates="vacancies")
