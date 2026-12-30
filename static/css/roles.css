@@ -291,7 +291,7 @@ td strong {
 }
 
 .btn-cancel {
-    background: #f1f5f9;
+    background: #0080ff81;
     padding: 12px 18px;
     color: var(--text);
 }
