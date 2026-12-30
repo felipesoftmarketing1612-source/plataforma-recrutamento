@@ -17,4 +17,15 @@ Projeto da plataforma de recrutamento da Softmarketing, feito para agiliziar e d
 
 O comando de inicialização do Railpack está definido em `railpack.json` e usa a porta fornecida pela Railway. Para o healthcheck, use `/health` ou `/api/health`; ambos confirmam a conexão com o banco.
 
+## Integração com Snypto
+
+A central em `/snypto` usa a API compatível com Chatwoot no backend. Configure estas variáveis no ambiente de deploy (ou no `.env` local):
+
+- `SYNYPTO_BASE_URL`: endereço da sua conta Snypto; por padrão, `https://app.snypto.com`.
+- `SYNYPTO_API_ACCESS_TOKEN`: token de acesso da API gerado no perfil do Snypto.
+- `SYNYPTO_ACCOUNT_ID`: ID numérico da conta.
+- `SYNYPTO_INBOX_ID`: ID numérico da caixa de entrada a exibir.
+
+O token é enviado somente pelo servidor à API Snypto e não deve ser colocado no navegador, no repositório ou em mensagens. A central lista conversas e mensagens da caixa configurada e permite responder com texto e anexos.
+
 

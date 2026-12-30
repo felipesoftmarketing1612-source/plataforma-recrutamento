@@ -5,3 +5,5 @@ psycopg[binary]
 pydantic[email]
 PyJWT
 python-dotenv
+httpx
+python-multipart

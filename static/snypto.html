@@ -15,7 +15,7 @@
     <header class="snypto-topbar">
         <a class="back-link" href="/">← Voltar ao painel</a>
         <div class="topbar-actions">
-            <span class="demo-badge"><span></span> Prévia — API não conectada</span>
+            <span class="demo-badge" id="connectionBadge"><span></span> Conectando ao Snypto...</span>
         </div>
     </header>
 
@@ -24,32 +24,32 @@
             <div>
                 <p class="eyebrow">INTEGRAÇÃO DE ATENDIMENTO</p>
                 <h1>Central Snypto</h1>
-                <p class="page-description">Uma prévia de como as conversas do canal API podem aparecer na plataforma.</p>
+                <p class="page-description">Acompanhe e responda às conversas da sua caixa de entrada Snypto.</p>
             </div>
-            <div class="inbox-chip"><span class="inbox-icon">✉</span><span><small>CAIXA DE ENTRADA</small><strong>Canal API — demonstração</strong></span></div>
+            <div class="inbox-chip"><span class="inbox-icon">✉</span><span><small>CAIXA DE ENTRADA</small><strong id="inboxName">Carregando...</strong></span></div>
         </section>
 
-        <section class="flow-banner" aria-label="Como a integração funcionará">
+        <section class="flow-banner" aria-label="Integração Snypto ativa">
             <div class="flow-copy">
                 <span class="flow-icon">↗</span>
-                <div><strong>Como a integração funciona</strong><p>O sistema cria o contato, abre uma conversa e envia a mensagem pela API do Snypto.</p></div>
+                <div><strong>Atendimento conectado</strong><p>As conversas e mensagens são carregadas diretamente da sua conta Snypto.</p></div>
             </div>
-            <div class="flow-steps"><span>1. Contato</span><i>›</i><span>2. Conversa</span><i>›</i><span>3. Mensagem</span></div>
+            <div class="flow-steps"><span>Conversas da sua caixa</span><i>›</i><span>Respostas pela API</span></div>
         </section>
 
-        <section class="workspace" aria-label="Prévia da caixa de entrada">
+        <section class="workspace" aria-label="Caixa de entrada Snypto">
             <aside class="conversation-panel">
                 <div class="panel-heading">
-                    <div><h2>Conversas</h2><span id="conversationCount">3 conversas de exemplo</span></div>
-                    <button class="icon-button" id="refreshDemo" type="button" aria-label="Atualizar demonstração" title="Atualizar demonstração">↻</button>
+                    <div><h2>Conversas</h2><span id="conversationCount">Carregando...</span></div>
+                    <button class="icon-button" id="refreshConversations" type="button" aria-label="Atualizar conversas" title="Atualizar conversas">↻</button>
                 </div>
                 <label class="search-box">
                     <span aria-hidden="true">⌕</span>
                     <input id="conversationSearch" type="search" placeholder="Buscar conversa..." aria-label="Buscar conversa">
                 </label>
                 <div class="filter-tabs" aria-label="Filtrar conversas">
-                    <button class="filter-tab active" type="button">Todas <span>3</span></button>
-                    <button class="filter-tab" type="button" disabled title="Filtro disponível na integração real">Abertas</button>
+                    <button class="filter-tab active" type="button" data-status="all">Todas</button>
+                    <button class="filter-tab" type="button" data-status="open">Abertas</button>
                 </div>
                 <div class="conversation-list" id="conversationList" aria-live="polite"></div>
             </aside>
@@ -58,42 +58,40 @@
                 <header class="chat-heading">
                     <div class="contact-avatar" id="chatAvatar">AM</div>
                     <div class="chat-contact"><h2 id="chatName">Ana Martins</h2><span id="chatEmail">ana.martins@email.test</span></div>
-                    <span class="conversation-status"><i></i> Aberta</span>
+                    <span class="conversation-status" id="chatStatus"><i></i> —</span>
                 </header>
-                <div class="chat-context"><span>Canal API</span><span>·</span><span id="chatReference">Conversa #1042</span><span class="context-time" id="chatTime">Hoje</span></div>
+                <div class="chat-context"><span id="chatChannel">Snypto</span><span>·</span><span id="chatReference">Selecione uma conversa</span><span class="context-time" id="chatTime"></span></div>
                 <div class="message-list" id="messageList" aria-live="polite" aria-label="Mensagens da conversa"></div>
                 <form class="message-composer" id="messageForm">
                     <label class="sr-only" for="messageInput">Digite uma mensagem</label>
-                    <textarea id="messageInput" rows="2" maxlength="2000" placeholder="Escreva uma mensagem de demonstração..."></textarea>
+                    <textarea id="messageInput" rows="2" maxlength="2000" placeholder="Escreva sua resposta..." disabled></textarea>
                     <div id="attachmentPreview" class="selected-attachments" aria-live="polite" hidden></div>
                     <div class="composer-footer">
                         <div class="composer-tools">
                             <label class="attach-button" for="attachmentInput"><span aria-hidden="true">📎</span> Anexar arquivo</label>
-                            <input class="sr-only" id="attachmentInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" multiple aria-label="Selecionar anexos">
-                            <span class="attachment-hint">PDF, fotos ou documentos</span>
+                            <input class="sr-only" id="attachmentInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" multiple aria-label="Selecionar anexos" disabled>
+                            <span class="attachment-hint">Até 5 arquivos, total máximo de 10 MB</span>
                         </div>
                         <div class="composer-actions">
-                            <span class="composer-note">Prévia local — nada será enviado.</span>
-                            <button class="send-button" type="submit"><span>➤</span> Simular envio</button>
+                            <span class="composer-note">Envio pela API Snypto</span>
+                            <button class="send-button" id="sendButton" type="submit" disabled><span>➤</span> Enviar</button>
                         </div>
                     </div>
-                    <p id="demoFeedback" class="demo-feedback" role="status" aria-live="polite"></p>
+                    <p id="feedback" class="demo-feedback" role="status" aria-live="polite"></p>
                 </form>
             </section>
 
             <aside class="details-panel">
                 <section class="details-card contact-details">
                     <div class="details-title"><h2>Detalhes do contato</h2><span class="details-menu">•••</span></div>
-                    <div class="details-person"><div class="contact-avatar large" id="detailsAvatar">AM</div><div><strong id="detailsName">Ana Martins</strong><span>Contato de demonstração</span></div></div>
+                    <div class="details-person"><div class="contact-avatar large" id="detailsAvatar">?</div><div><strong id="detailsName">Selecione uma conversa</strong><span id="detailsIdentifier">Contato Snypto</span></div></div>
                     <dl>
-                        <div><dt>E-mail</dt><dd id="detailsEmail">ana.martins@email.test</dd></div>
-                        <div><dt>Telefone</dt><dd id="detailsPhone">Não informado</dd></div>
-                        <div><dt>Identificador Snypto</dt><dd id="detailsIdentifier">Exemplo local</dd></div>
+                        <div><dt>E-mail</dt><dd id="detailsEmail">—</dd></div>
+                        <div><dt>Telefone</dt><dd id="detailsPhone">—</dd></div>
                     </dl>
                 </section>
 
-                
-        <p class="page-footnote"><span>ⓘ</span> Esta tela usa dados fictícios e serve apenas como referência visual. Nenhum dado é consultado ou enviado à API.</p>
+        <p class="page-footnote" id="pageFootnote"><span>ⓘ</span> Esta tela exibe dados reais da caixa de entrada configurada no Snypto.</p>
     </main>
 </div>
 </body>
