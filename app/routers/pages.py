@@ -74,3 +74,7 @@ def candidate_info_page():
 @api.get("/ficha-validacao", include_in_schema=False)
 def validation_sheet_page():
     return FileResponse(STATIC_DIR / "ficha_validacao.html")
+
+@api.get("/profile", include_in_schema=False)
+def profile_page():
+    return FileResponse(STATIC_DIR / "profile.html")

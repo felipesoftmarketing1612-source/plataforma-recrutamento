@@ -41,6 +41,19 @@ def pending(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
     rows = s.scalars(select(Recruiter).where(Recruiter.approved == False).order_by(Recruiter.id)).all()  # noqa: E712
     return [public(r) for r in rows]
 
+@api.get("/auth/profile")
+def profile(_: Recruiter = Depends(admin_only), s: Session = Depends(db)):
+    return {"recruiter": public(_)}
+
+@api.post("/auth/profile")
+def update_profile(d: RegisterIn, _: Recruiter = Depends(admin_only), s: Session = Depends(db)):
+    _.name = d.name.strip()
+    _.email = d.email.strip().lower()
+    if d.password:
+        _.password_hash = hash_password(d.password)
+    s.commit()
+    return {"message": "Perfil atualizado com sucesso.", "recruiter": public(_)}
+
 
 @api.patch("/auth/{rid}/approve")
 def approve(rid: int, _: Recruiter = Depends(admin_only), s: Session = Depends(db)):
