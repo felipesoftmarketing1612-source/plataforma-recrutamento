@@ -1,5 +1,4 @@
-
-const API_URL = "/auth/profile";
+const API_BASE = window.SOFTMARKETING_API_URL || "/api";
 
 // Recupera o token JWT armazenado no navegador
 function obterToken() {
