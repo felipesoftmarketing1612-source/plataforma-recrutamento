@@ -41,7 +41,7 @@ body { background:var(--background); color:var(--text); }
 .heading p { color:var(--muted); font-size:14px; }
 button { cursor:pointer; border:none; border-radius:7px; padding:12px 17px; font-weight:bold; }
 .primary { background:var(--primary); color:white; }
-.button-link { display:inline-flex; align-items:center; padding:12px 17px; border-radius:7px; font-weight:bold; text-decoration:none; }
+.button-link { display:inline-flex; align-items:center; padding:8px 12px; border-radius:7px; font-weight:bold; text-decoration:none; }
 .button-link:hover { background:#1d4ed8; }
 .table-action { padding:6px 8px; margin:2px; font-size:11px; background:#f1f5f9; color:#334155; white-space:nowrap; }
 .primary:hover { background:#1d4ed8; }
