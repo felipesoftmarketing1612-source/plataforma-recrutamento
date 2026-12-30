@@ -5,45 +5,37 @@ const API_BASE = window.SOFTMARKETING_API_URL || "/api";
 // AUTENTICAÇÃO
 // ==========================================
 
-function obterToken() {
-    return localStorage.getItem("access_token");
-}
-
-async function requisicaoAPI(url, options = {}) {
-
-    const token = obterToken();
-
-    if (!token) {
-        window.location.href = "/login";
-        throw new Error("Sessão não encontrada.");
+async function apiFetch(path, options = {}) {
+    if (!accessToken) {
+        window.location.replace("/login");
+        throw new Error("Sua sessão expirou. Entre novamente.");
     }
 
-    const response = await fetch(url, {
+    const response = await fetch(`${apiBase}${path}`, {
         ...options,
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
+            Authorization: `Bearer ${accessToken}`,
+            ...(options.body ? {"Content-Type": "application/json"} : {}),
             ...options.headers
         }
     });
+    const result = response.status === 204 ? null : await response.json();
 
     if (response.status === 401) {
-        localStorage.removeItem("access_token");
-        window.location.href = "/login";
-        throw new Error("Sessão expirada.");
+        sessionStorage.removeItem("accessToken");
+        sessionStorage.removeItem("funcionarioLogado");
+        window.location.replace("/login");
+        throw new Error("Sua sessão expirou. Entre novamente.");
     }
-
-    const dados = response.status === 204
-        ? null
-        : await response.json().catch(() => null);
-
     if (!response.ok) {
-        throw new Error(
-            dados?.detail || "Erro ao comunicar com o servidor."
-        );
+        const detail = typeof result.detail === "string"
+            ? result.detail
+            : Array.isArray(result.detail)
+                ? result.detail.map(item => item.msg).join(" ")
+                : "Não foi possível concluir a operação.";
+        throw new Error(detail);
     }
-
-    return dados;
+    return result;
 }
 
 
@@ -73,7 +65,7 @@ async function carregarCargos() {
 
     try {
 
-        const dados = await requisicaoAPI(API_URL, {
+        const dados = await apiFetch("/cargos", {
             method: "GET"
         });
 
@@ -303,10 +295,10 @@ async function salvarCargo(event) {
         const editando = cargoEditando !== null;
 
         const url = editando
-            ? `${API_URL}/${cargoEditando}`
-            : API_URL;
+            ? `/cargos/${cargoEditando}`
+            : "/cargos";
 
-        const dados = await requisicaoAPI(url, {
+        const dados = await apiFetch(url, {
             method: editando ? "PUT" : "POST",
             body: JSON.stringify(payload)
         });
@@ -352,7 +344,7 @@ async function excluirCargo(id) {
 
     try {
 
-        await requisicaoAPI(`${API_URL}/${id}`, {
+        await apiFetch(`/cargos/${id}`, {
             method: "DELETE"
         });
 
