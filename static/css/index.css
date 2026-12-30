@@ -208,7 +208,7 @@ th { color:var(--muted); font-weight:600; background:#fafbfc; }
     .toolbar { flex-direction:column; }
 }
 
-/* === TEMA: Deep Navy & Emerald Glow (com header no gradiente) === */
+/* === TEMA: Deep Navy & Emerald Glow (header integrado ao gradiente) === */
 body {
   background: radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.25) 0%, transparent 60%),
               linear-gradient(135deg, #090E16 0%, #0D1623 50%, #070B12 100%);
@@ -220,11 +220,22 @@ body {
   background: transparent;
 }
 
-.topbar {
-  background: transparent;
-  backdrop-filter: none;
+.topbar,
+.topbar > *,
+header.topbar,
+[class*="topbar"] {
+  background: radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.25) 0%, transparent 60%),
+              linear-gradient(135deg, #090E16 0%, #0D1623 50%, #070B12 100%) !important;
+  background-attachment: fixed !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
   border-bottom-color: rgba(255, 255, 255, 0.08);
   color: #f1f5f9;
+}
+
+.topbar > * {
+  background: transparent !important;
+  background-image: none !important;
 }
 
 .sidebar,
