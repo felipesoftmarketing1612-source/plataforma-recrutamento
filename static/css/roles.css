@@ -184,7 +184,7 @@ td strong {
     font-size: 11px;
     font-weight: bold;
 
-    color: #2563eb;
+    color: rgb(128,128,128);
 }
 
 .level.admin {
