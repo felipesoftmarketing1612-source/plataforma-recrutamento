@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Cargos | Plataforma de Recrutamento</title>
+
+    <link rel="stylesheet" href="/static/css/roles.css">
+</head>
+
+<body>
+
+    <!-- Cabeçalho -->
+    <header>
+        <div>
+            <h2>Gestão de Recrutamento</h2>
+            <small>Configurações / Gestão de cargos</small>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Título da página -->
+        <section class="page-heading">
+
+            <div>
+                <h1>Cargos e funções</h1>
+                <p>Gerencie os cargos e níveis de acesso dos funcionários.</p>
+            </div>
+
+            <button
+                type="button"
+                class="btn-primary"
+                onclick="abrirModal()">
+                + Novo cargo
+            </button>
+
+        </section>
+
+        <!-- Estatísticas -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Total de cargos</span>
+                <strong id="totalCargos">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Cargos administrativos</span>
+                <strong id="totalAdmin">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Cargos operacionais</span>
+                <strong id="totalOperacional">0</strong>
+            </div>
+
+        </section>
+
+        <!-- Lista de cargos -->
+        <section class="content-card">
+
+            <div class="toolbar">
+
+                <h3>Lista de cargos</h3>
+
+                <input
+                    type="text"
+                    class="search"
+                    id="pesquisa"
+                    placeholder="Pesquisar cargo..."
+                    oninput="renderizarCargos()">
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>CARGO</th>
+                        <th>CATEGORIA</th>
+                        <th>NÍVEL DE ACESSO</th>
+                        <th>AÇÕES</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaCargos">
+                    <!-- Cargos carregados pelo JavaScript -->
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+    <!-- Modal de cadastro e edição -->
+    <div class="modal" id="modalCargo">
+
+        <div class="modal-content">
+
+            <h2 id="tituloModal">Cadastrar novo cargo</h2>
+
+            <form id="formCargo">
+
+                <div class="field">
+
+                    <label for="nomeCargo">Nome do cargo</label>
+
+                    <input
+                        type="text"
+                        id="nomeCargo"
+                        placeholder="Ex: Analista de RH"
+                        required>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="categoria">Categoria</label>
+
+                    <select id="categoria" required>
+
+                        <option value="">Selecione</option>
+                        <option value="Administrativo">Administrativo</option>
+                        <option value="Gestão">Gestão</option>
+                        <option value="Recrutamento">Recrutamento</option>
+                        <option value="Operacional">Operacional</option>
+                        <option value="Financeiro">Financeiro</option>
+                        <option value="Tecnologia">Tecnologia</option>
+
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="nivel">Nível de acesso</label>
+
+                    <select id="nivel" required>
+
+                        <option value="">Selecione</option>
+                        <option value="admin">Administrador</option>
+                        <option value="manager">Gerente</option>
+                        <option value="recruiter">Recrutador</option>
+                        <option value="operacional">Operacional</option>
+
+                    </select>
+
+                </div>
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="btn-cancel"
+                        onclick="fecharModal()">
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-primary">
+                        Salvar cargo
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+    <script src="/static/js/roles.js"></script>
+</body>
+</html>
