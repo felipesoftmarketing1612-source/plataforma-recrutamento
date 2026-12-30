@@ -31,7 +31,7 @@ body { background:var(--background); color:var(--text); }
 }
 .topbar { background:white; height:75px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; padding:0 35px; }
 .topbar small { color:var(--muted); }
-.profile { display:flex; align-items:center; gap:12px; }
+.profile { display:flex; align-items:center; gap:12px; text-decoration: none; color:inherit; cursor:pointer; }
 .avatar { width:39px; height:39px; background:#dbeafe; color:var(--primary); border-radius:50%; display:grid; place-items:center; font-weight:bold; }
 .profile-info strong { font-size:13px; display:block; }
 .profile-info small { font-size:12px; }
